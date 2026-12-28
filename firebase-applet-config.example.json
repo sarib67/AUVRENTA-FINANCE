@@ -1,6 +1,6 @@
 {
   "projectId": "inbound-origin-blhpf",
-  "appId": "YOUR_FIREBASE_WEB_APP_ID",
+  "appId": "",
   "apiKey": "",
   "authDomain": "inbound-origin-blhpf.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-aurelisfinancial-0f0477d0-cdbb-42c6-ae7d-5fe52e496463",

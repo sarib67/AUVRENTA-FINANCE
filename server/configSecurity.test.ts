@@ -96,7 +96,7 @@ test('firebase-applet-config.json is removed and gitignored, and src/ holds zero
   }
 });
 
-test('SECURITY.md and GitHub security workflows are present and correctly structured', () => {
+test('SECURITY.md and GitHub security workflows avoid duplicate CodeQL setup', () => {
   const securityMd = fs.readFileSync(path.resolve(process.cwd(), 'SECURITY.md'), 'utf8');
   assert.match(securityMd, /AUVRENTA FINANCIAL/);
   assert.match(securityMd, /Google Firebase & Google Maps Key Architecture/);

@@ -54,10 +54,14 @@ jobs:
       - name: Dependency audit (high/critical)
         run: npm audit --audit-level=high
 
-      - name: Verify no untracked secret files or built secret leaks
+      - name: Verify no tracked secret files or Google API key literals
         run: |
           set -e
-          if git ls-files | grep -E '(^|/)\.env($|\.)|service-account.*\.json|firebase-adminsdk.*\.json|\.(pem|key|p12|pfx)$' | grep -v '\.env\.example$'; then
-            echo "ERROR: Sensitive env or private key file is tracked in Git."
+          if git ls-files | grep -E '(^|/)\.env($|\.)|(^|/)firebase-applet-config(\.[^.]+)?\.json$|service-account.*\.json|firebase-adminsdk.*\.json|\.(pem|key|p12|pfx)$' | grep -vE '\.env\.example$|firebase-applet-config\.example\.json$'; then
+            echo "ERROR: Sensitive env, Firebase config, or private key file is tracked in Git."
+            exit 1
+          fi
+          if git grep -nE 'AIza[0-9A-Za-z\-_]{20,}' -- ':!node_modules' ':!dist'; then
+            echo "ERROR: Google API key literal detected in tracked repository files."
             exit 1
           fi
