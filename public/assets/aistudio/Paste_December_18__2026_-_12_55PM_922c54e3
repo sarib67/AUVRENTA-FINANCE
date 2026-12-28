@@ -1,0 +1,964 @@
+# AURELIS FINANCIAL — MASTER UX AUDIT, DESIGN OPTIMIZATION & INTERACTION ENHANCEMENT PROMPT
+
+## ROLE
+
+Act as a senior UX/UI designer, product designer, accessibility specialist, frontend performance engineer, interaction designer, and full-stack developer.
+
+Your task is to perform a comprehensive UX and usability audit of my existing **AURELIS FINANCIAL** website and application, identify usability problems, and implement meaningful improvements across desktop, tablet, and mobile.
+
+Do not simply provide recommendations. Inspect the actual application, evaluate its existing workflows, identify problems using evidence, and implement the necessary improvements.
+
+**IMPORTANT: THE EXISTING APPLICATION IS ALREADY FUNCTIONAL. DO NOT REBUILD IT OR REPLACE ITS DESIGN SYSTEM.**
+
+Your objective is to make AURELIS FINANCIAL easier to understand, faster to use, more intuitive, more accessible, and more polished.
+
+---
+
+# 1. PROJECT IDENTITY AND DESIGN PRESERVATION
+
+**Product:** AURELIS FINANCIAL  
+**Tagline:** Clarity in Finance. Confidence in Every Decision.  
+**Product category:** All-in-One Financial Management Platform.
+
+Maintain the existing:
+- Brand identity.
+- Logo and typography.
+- Colour palette.
+- Light and dark themes.
+- Navigation structure.
+- Existing pages and routes.
+- Functional features.
+- Backend integrations.
+- Database structure wherever possible.
+- Responsive design language.
+
+The visual direction should remain:
+- Premium.
+- Minimalist.
+- Corporate.
+- Modern.
+- Professional.
+- Financial technology focused.
+
+Avoid unnecessary redesigns, excessive animations, visual clutter, and decorative elements that interfere with usability.
+
+# 2. STRICT TECHNOLOGY REQUIREMENTS
+
+Preserve the existing technology stack:
+
+### Frontend
+- React 19
+- Vite
+- TypeScript
+- Tailwind CSS v4
+- React Router v7
+- Leaflet 1.9
+- Lucide React
+
+### Backend
+- Python 3.11
+- FastAPI
+- Uvicorn
+- Pydantic v2
+- PyJWT
+- Argon2
+- HTTPX AsyncClient
+
+### Database
+- SQLAlchemy 2.0
+- SQLite for local development.
+- PostgreSQL/Supabase-ready production configuration.
+
+### Communication
+- REST JSON APIs.
+- WebSockets where required.
+
+Do not replace the existing frameworks or introduce unnecessary dependencies.
+
+---
+
+# 3. COMPLETE UX AUDIT — 10 ESSENTIAL CHECKS
+
+Audit every relevant screen and workflow using the following ten criteria.
+
+For each criterion, inspect the actual implementation and report whether it passes.
+
+## CHECK 01 — CONSISTENT PRIMARY ACTION
+
+Keep the primary action in a consistent, predictable position.
+
+Requirements:
+- Maintain consistent placement across related screens.
+- Keep primary actions visible where appropriate.
+- Use a sticky action bar for long forms and workflows when useful.
+- Ensure the main action is easy to find on mobile.
+- Avoid placing primary actions in unexpected locations.
+- Keep secondary actions visually subordinate.
+
+Examples:
+- Create Workspace.
+- Sign In.
+- Save Changes.
+- Create Transaction.
+- Generate Report.
+- Confirm Payment.
+
+Do not display multiple competing primary buttons.
+
+## CHECK 02 — LABELS ABOVE FORM FIELDS
+
+Place labels above their corresponding input fields.
+
+Requirements:
+- Labels remain visible after users enter information.
+- Do not rely exclusively on placeholders.
+- Keep labels consistent across forms.
+- Clearly identify optional and required fields.
+- Associate labels with their inputs for accessibility.
+
+Apply to login, registration, workspace creation, transactions, settings, financial tools, and support forms.
+
+## CHECK 03 — ERRORS MUST EXPLAIN THE FIX
+
+Every error should tell users:
+1. What went wrong.
+2. Where the problem occurred.
+3. What they should do to fix it.
+
+Requirements:
+- Place error messages close to the affected field or action.
+- Use understandable language.
+- Avoid generic messages such as "Something went wrong" when more useful information is available.
+- Preserve valid input when a form submission fails.
+- Provide retry actions where appropriate.
+- Distinguish validation errors from server and network errors.
+
+Examples:
+- "Enter a valid email address, such as name@example.com."
+- "Your password must contain at least eight characters."
+- "This verification code has expired. Request a new code."
+- "This amount exceeds the available account balance."
+
+## CHECK 04 — PRESERVE SCROLL POSITION
+
+When users open an item and return to a list, restore their previous position.
+
+Requirements:
+- Preserve scroll position when navigating back.
+- Avoid unnecessarily resetting lists to the top.
+- Preserve search queries, filters, sorting, and pagination.
+- Maintain context when opening transaction details or workspace tasks.
+- Restore the previous position when appropriate.
+
+Apply to:
+- Transactions.
+- Accounts.
+- Workspace tasks.
+- Notifications.
+- Investment records.
+- Reports.
+- Help Centre articles.
+
+## CHECK 05 — MULTI-STEP PROGRESS INDICATORS
+
+Make multi-step workflows understandable.
+
+Requirements:
+- Display the current step.
+- Show completed steps.
+- Indicate remaining steps.
+- Explain what the current step requires.
+- Allow users to return to previous steps when safe.
+- Preserve entered information when navigating between steps.
+
+Examples:
+- Workspace registration.
+- Email verification.
+- OTP authentication.
+- Financial onboarding.
+- Account setup.
+- Report generation.
+
+Use a clear progress indicator, step labels, or a compact timeline.
+
+## CHECK 06 — OBVIOUS SELECTED STATES
+
+Users must immediately recognize selected options.
+
+Requirements:
+- Clearly distinguish active tabs, filters, toggles, and selected options.
+- Use shape, borders, icons, labels, or other visual cues in addition to colour.
+- Maintain accessible contrast.
+- Provide consistent selected-state styling across light and dark modes.
+
+Apply to:
+- Dashboard tabs.
+- Navigation.
+- Filters.
+- Date ranges.
+- Account selectors.
+- Theme settings.
+- Workspace categories.
+- Financial tool selections.
+
+## CHECK 07 — SEPARATE DESTRUCTIVE ACTIONS
+
+Keep destructive actions away from routine controls.
+
+Requirements:
+- Separate Delete from Save, Continue, and Cancel.
+- Use clear destructive-action labels.
+- Require confirmation for important irreversible actions.
+- Explain the consequences before confirmation.
+- Use a separate confirmation interface for high-impact operations.
+
+Examples:
+- Delete Workspace.
+- Remove Team Member.
+- Delete Account.
+- Clear Demo Data.
+- Revoke Session.
+
+Never allow a destructive action to be triggered accidentally through an ambiguous button.
+
+## CHECK 08 — USEFUL EMPTY STATES
+
+An empty state should explain why the area is empty and what the user can do next.
+
+Requirements:
+- Use clear illustrations or restrained visual indicators.
+- Explain the absence of content.
+- Provide a useful next action where appropriate.
+- Distinguish between genuinely empty data and loading or API errors.
+
+Examples:
+- No transactions: "Your transactions will appear here once you add or import them."
+- No workspace tasks: "Create your first task to start organizing your work."
+- No notifications: "You're all caught up."
+- No investments: "Add an investment to begin tracking your portfolio."
+
+Do not show empty states when content is merely loading.
+
+## CHECK 09 — EXPLAIN DISABLED BUTTONS
+
+Users should understand why an action cannot currently be performed.
+
+Requirements:
+- Show a clear disabled state.
+- Explain the reason near the button.
+- Tell users what they need to do to enable it.
+- Do not rely on a disabled button without supporting information.
+- Ensure disabled states are accessible.
+
+Examples:
+- "Verify your email to continue."
+- "Enter a valid amount to calculate."
+- "Select an account before transferring."
+- "Complete all required fields to create your workspace."
+
+## CHECK 10 — READABLE LINE LENGTHS
+
+Improve text readability across screen sizes.
+
+Requirements:
+- Limit paragraph width on large screens.
+- Avoid excessively long text lines.
+- Maintain appropriate line height.
+- Use responsive text sizing.
+- Ensure text wraps naturally on mobile.
+- Prevent horizontal overflow.
+- Keep form labels and supporting text readable.
+
+Use suitable max-width constraints for paragraphs, documentation, descriptions, and help content.
+
+---
+
+# 4. ADDITIONAL 10 DESIGN PRINCIPLES FROM THE FIRST REFERENCE
+
+Implement the following principles throughout the application where relevant.
+
+## 01 — STICKY ACTION BAR
+
+Keep important actions accessible while users scroll through long workflows.
+
+Examples:
+- Save Changes.
+- Continue.
+- Create Workspace.
+- Confirm.
+- Generate Report.
+
+Requirements:
+- Use a sticky bottom action bar when it improves usability.
+- Maintain appropriate spacing and safe-area insets on mobile.
+- Avoid covering form fields or important content.
+- Maintain consistent placement.
+- Use a subtle background and border.
+- Respect the current theme.
+
+Do not apply sticky bars unnecessarily to every page.
+
+## 02 — ONE PRIMARY BUTTON
+
+Each screen or interaction should have one visually dominant primary action.
+
+Requirements:
+- Use one main action.
+- Style secondary actions less prominently.
+- Avoid multiple buttons competing for attention.
+- Use clear action-oriented labels.
+- Keep destructive actions visually separate.
+
+## 03 — TOTAL PRICE UPFRONT
+
+Show the complete financial cost before users commit to an operation.
+
+For relevant financial workflows, display:
+- Transaction amount.
+- Fees.
+- Taxes where applicable.
+- Additional charges.
+- Total payable amount.
+- Final amount received where relevant.
+
+For financial tools and reports, show relevant totals before confirmation.
+
+Never invent fees, taxes, or financial charges.
+
+If a value is unknown, explicitly indicate that it has not yet been calculated.
+
+This principle must be adapted to financial operations rather than introducing irrelevant shopping-cart functionality.
+
+## 04 — LIVE PREVIEW
+
+Show users how their changes will look before they commit.
+
+Apply where appropriate:
+- Profile changes.
+- Company branding.
+- Dashboard customizations.
+- Financial reports.
+- Workspace settings.
+- Theme preferences.
+- Document exports.
+
+Update previews as users make changes.
+
+Do not require saving to preview ordinary visual changes.
+
+## 05 — FORGIVING SEARCH
+
+Make search tolerant and helpful.
+
+Requirements:
+- Support partial search terms.
+- Ignore unnecessary whitespace.
+- Handle reasonable differences in capitalization.
+- Provide useful suggestions.
+- Show recent searches where useful.
+- Debounce requests.
+- Provide clear no-results states.
+- Allow users to clear search easily.
+
+For financial records, ensure search behaviour is predictable and does not expose unauthorized information.
+
+## 06 — ICONS NEED LABELS
+
+Do not make important functionality depend on icon recognition alone.
+
+Requirements:
+- Use text labels for important navigation actions.
+- Provide tooltips for icon-only buttons.
+- Add accessible names.
+- Maintain consistent icon meanings.
+- Avoid ambiguous symbols.
+- Show keyboard shortcuts where relevant.
+
+Examples:
+- Search.
+- Notifications.
+- Settings.
+- Export.
+- Edit.
+- Delete.
+- Filter.
+
+## 07 — INLINE VALIDATION
+
+Validate inputs while users interact with them.
+
+Apply to:
+- Email.
+- Password.
+- Confirm password.
+- OTP.
+- Phone number.
+- Workspace name.
+- Transaction amount.
+- Account details.
+- Financial calculator inputs.
+- Support forms.
+
+Requirements:
+- Show validation near the field.
+- Avoid showing aggressive errors before interaction.
+- Provide immediate success or correction feedback.
+- Preserve user input.
+- Maintain backend validation.
+
+## 08 — ADDRESS AUTOCOMPLETE
+
+Improve address entry wherever the application genuinely requests an address.
+
+Requirements:
+- Provide location suggestions while typing.
+- Allow users to select a suggestion.
+- Populate appropriate address fields.
+- Allow manual entry when autocomplete is unavailable.
+- Validate required address components.
+- Provide a clear selection state.
+
+Apply to company profiles, branch locations, contact information, and supported network-map workflows.
+
+Do not introduce a paid geocoding API or external dependency without checking the existing integrations and configuration.
+
+Protect user location information and never expose private addresses unnecessarily.
+
+## 09 — SMART DEFAULTS
+
+Reduce unnecessary user input by selecting sensible defaults.
+
+Examples:
+- Default currency based on the existing user preference.
+- Current date for new transactions.
+- Current month in financial reports.
+- Last-used workspace.
+- Relevant default filters.
+- Preferred theme.
+- Previously selected account where appropriate.
+
+Requirements:
+- Use user preferences and available context.
+- Make defaults visible.
+- Allow users to change them.
+- Avoid guessing financial values.
+- Never silently select a risky or irreversible option.
+
+## 10 — CONTEXTUAL COMPLETION
+
+The tenth item in the supplied screenshot is blank. Do not invent a screenshot-derived requirement. Instead, use the ten established principles above and the additional interaction principles below as the implementation scope.
+
+---
+
+# 5. ADDITIONAL 10 INTERACTION PRINCIPLES FROM THE SECOND REFERENCE
+
+Implement these motion and interaction patterns as reusable components.
+
+## 01 — PULSE TO CONFIRM
+
+Use subtle pulse animations to communicate important state changes.
+
+Examples:
+- Successful save.
+- Completed task.
+- Verified email.
+- New notification.
+- Confirmed preference.
+
+Requirements:
+- Use short, restrained animations.
+- Avoid constant pulsing.
+- Do not use pulse alone to communicate an error or success.
+- Provide text or icon feedback alongside animation.
+
+## 02 — EXPAND THE SAME ELEMENT
+
+Prefer expanding the element the user interacts with rather than replacing the entire interface.
+
+Examples:
+- Expand an inline form.
+- Expand a card into detailed information.
+- Expand a search field.
+- Expand a menu.
+- Reveal additional settings.
+
+Requirements:
+- Preserve context.
+- Maintain smooth transitions.
+- Avoid unexpected page movement.
+- Support keyboard and touch interactions.
+
+## 03 — CROSSFADE ICONS WITH BLUR
+
+Use subtle crossfade and blur transitions when icons change state.
+
+Examples:
+- Save to Saved.
+- Show password to Hide password.
+- Play to Pause.
+- Expand to Collapse.
+- Light mode to Dark mode.
+
+Requirements:
+- Keep the transition brief.
+- Avoid excessive blur.
+- Maintain icon alignment.
+- Ensure the final icon is immediately recognizable.
+
+## 04 — RUBBER BAND PAST THE EDGE
+
+Use restrained spring-based overshoot for appropriate interactions.
+
+Examples:
+- Expanding cards.
+- Switching tabs.
+- Opening drawers.
+- Interactive navigation elements.
+
+Requirements:
+- Use controlled spring motion.
+- Avoid excessive bouncing.
+- Never allow important content to become inaccessible.
+- Provide a reduced-motion alternative.
+
+## 05 — REVEAL WITH MASKS
+
+Use mask-based reveals for appropriate content transitions.
+
+Examples:
+- Opening a panel.
+- Revealing a chart.
+- Switching dashboard sections.
+- Displaying a preview.
+- Revealing selected navigation content.
+
+Use CSS masks, clip-path, or suitable lightweight techniques.
+
+Keep text readable during transitions and avoid masking essential feedback.
+
+## 06 — STAGE THE FOCUS
+
+Guide users' attention toward the next important action.
+
+Examples:
+- OTP verification.
+- Multi-step registration.
+- Important financial confirmations.
+- New feature onboarding.
+- Incomplete form sections.
+
+Requirements:
+- Use clear visual hierarchy.
+- Highlight the relevant component.
+- Reduce unnecessary competing elements.
+- Do not obscure other important information.
+- Avoid distracting users with excessive focus animations.
+
+## 07 — FITTS'S LAW
+
+Make frequently used interactive targets easy to reach and operate.
+
+Requirements:
+- Make primary actions sufficiently large.
+- Place important controls in predictable locations.
+- Use appropriate spacing between interactive elements.
+- Avoid tiny icon buttons.
+- Respect mobile touch-target requirements.
+- Position frequent actions where users can reach them comfortably.
+
+Prioritize high-frequency actions over decorative elements.
+
+## 08 — HICK'S LAW
+
+Reduce decision complexity.
+
+Requirements:
+- Limit the number of equally prominent choices.
+- Group related actions.
+- Use progressive disclosure.
+- Categorize financial tools.
+- Provide contextual recommendations.
+- Use clear labels.
+- Avoid overcrowded navigation menus.
+
+Do not remove useful functionality merely to reduce the number of visible choices.
+
+## 09 — DOHERTY THRESHOLD
+
+Make the interface respond quickly enough to maintain the user's sense of flow.
+
+Requirements:
+- Provide immediate visual feedback.
+- Use skeleton screens.
+- Use optimistic updates for safe actions.
+- Avoid unnecessary blocking.
+- Update only affected components.
+- Use appropriate loading states.
+- Keep transitions smooth.
+
+Target a responsive experience where users receive immediate feedback, even when backend operations take longer.
+
+Never display false completion states for security-sensitive or financial operations.
+
+## 10 — CONTEXTUAL MOTION
+
+The tenth item in the supplied screenshot is blank. Do not claim it is a screenshot-derived principle. Use the interaction principles above and apply motion only when it improves clarity, feedback, or continuity.
+
+---
+
+# 6. THE FIVE FUNDAMENTAL UX LAWS
+
+Apply these laws across the entire application.
+
+### LAW 01 — CHUNKING
+
+Break long numbers into understandable groups.
+
+Examples:
+- Phone: +91 98765 43210
+- Account: XXXX XXXX 4821
+- OTP: six separate input cells.
+- INR: ₹12,45,678.90
+
+Use reusable formatting utilities and Indian number formatting for INR.
+
+### LAW 02 — INLINE VALIDATION
+
+Validate user inputs as they type, with clear guidance and accessible feedback.
+
+### LAW 03 — PROGRESSIVE DISCLOSURE
+
+Show frequently used settings and controls first. Keep advanced options accessible but less prominent.
+
+### LAW 04 — RECOGNITION OVER RECALL
+
+Display useful shortcuts, tooltips, recent actions, suggestions, and contextual controls.
+
+### LAW 05 — CHANGE BLINDNESS
+
+Make important changes visible through suitable animations, highlights, notifications, and success feedback.
+
+Animations should communicate actual changes, not simply decorate the interface.
+
+---
+
+# 7. PERFORMANCE AND PERCEIVED PERFORMANCE
+
+Implement the following improvements across the existing application.
+
+### Skeleton screens
+Replace unnecessary spinners with content-shaped skeletons for:
+- Dashboard.
+- Financial statistics.
+- Transaction tables.
+- Workspace.
+- Reports.
+- Accounts.
+- AI assistant.
+- Settings.
+- Network map panels.
+
+### Reserved image space
+- Set appropriate dimensions or aspect ratios.
+- Prevent layout shifts.
+- Use responsive image containers.
+- Include placeholders.
+
+### Blur-up loading
+- Show a low-resolution preview.
+- Load the full image asynchronously.
+- Transition smoothly from blurred to sharp.
+- Handle failures gracefully.
+
+### Instant button feedback
+- Immediate pressed states.
+- Subtle scale or depth changes.
+- Visible confirmation.
+- Appropriate loading states.
+
+### Optimistic UI
+Use optimistic updates for safe and reversible actions.
+
+Examples:
+- Favourite items.
+- Task completion.
+- Notification status.
+- Reactions.
+- Local preferences.
+
+Roll back unsuccessful changes.
+
+Never display a completed payment, transfer, or sensitive security action before backend confirmation.
+
+### Targeted component updates
+Update only the changed element, list, card, or section.
+
+Do not reload entire pages unnecessarily.
+
+### Additional optimizations
+- Lazy loading.
+- Code splitting.
+- Debounced search.
+- Efficient React rendering.
+- Request cancellation.
+- Pagination or virtualization where useful.
+- Efficient WebSocket subscriptions.
+- Proper cleanup of listeners and subscriptions.
+
+---
+
+# 8. APPLY THE PRINCIPLES TO REAL AURELIS WORKFLOWS
+
+Audit and improve these existing areas wherever they are present.
+
+### Authentication
+- Sign in.
+- Create AURELIS Workspace.
+- Email OTP verification.
+- Remember Me.
+- Password recovery.
+- Inline validation.
+- Clear progress indicators.
+- Consistent primary buttons.
+
+### Dashboard
+- Financial KPI cards.
+- Charts.
+- Recent transactions.
+- Account summaries.
+- Notifications.
+- Quick actions.
+- Empty states.
+- Loading skeletons.
+
+### Transactions
+- Search.
+- Filters.
+- Sorting.
+- Pagination.
+- Transaction details.
+- Creation and editing.
+- Confirmation.
+- Total costs and applicable fees upfront.
+
+### Workspace
+- Kanban boards.
+- Task creation.
+- Task details.
+- Status changes.
+- Team collaboration.
+- Destructive-action confirmation.
+- Preserved scroll position.
+
+### Financial Tools
+- Calculator inputs.
+- Inline validation.
+- Smart defaults.
+- Clear calculation results.
+- Expandable advanced settings.
+- Helpful error messages.
+
+### Network Map
+- Location search.
+- Address autocomplete where applicable.
+- Clear selected markers.
+- Useful empty states.
+- Loading skeletons for detail panels.
+
+### AI Assistant
+- Visible suggested prompts.
+- Clear active states.
+- Responsive message updates.
+- Useful loading feedback.
+- Clear error and retry states.
+
+### Help Centre
+- Forgiving search.
+- Readable content width.
+- Expandable FAQs.
+- Clear support actions.
+- Preserved navigation context.
+
+### Settings
+- Progressive disclosure.
+- Live previews.
+- Clear selected states.
+- Inline validation.
+- Smart defaults.
+- Separate destructive actions.
+
+---
+
+# 9. DESKTOP AND MOBILE AUDIT
+
+Perform the audit separately on desktop and mobile wherever browser access is available.
+
+### Desktop
+Inspect:
+- Navigation placement.
+- Main action placement.
+- Form layout.
+- Content width.
+- Table usability.
+- Sticky action bars.
+- Hover interactions.
+- Keyboard shortcuts.
+- Dialog positioning.
+- Scroll preservation.
+
+### Mobile
+Inspect:
+- Touch-target sizes.
+- Thumb accessibility.
+- Sticky bottom actions.
+- Form readability.
+- Input spacing.
+- Responsive navigation.
+- Drawer and modal behaviour.
+- Content overflow.
+- Text wrapping.
+- Touch-based interaction alternatives.
+
+Do not assume that a desktop design automatically works on mobile.
+
+If actual mobile testing is unavailable, clearly identify the limitation and do not claim it was tested.
+
+---
+
+# 10. REQUIRED AUDIT REPORT
+
+Before modifying the application, produce an evidence-based audit.
+
+Use this exact table structure:
+
+| Check | Pass / Fail / Not applicable / Unable to verify | Screen and evidence | Recommended fix | How to verify the fix |
+|---|---|---|---|---|
+
+Include one row for each of the ten essential UX audit checks.
+
+For every check:
+- Identify the screen or workflow.
+- Describe the observed behaviour.
+- Cite the actual visual or interaction evidence available.
+- Explain the issue.
+- Recommend a specific fix.
+- Explain how to test the fix.
+
+### Evaluation rules
+
+**PASS:** Use only when the supplied evidence supports the criterion.
+
+**FAIL:** Use when an observed problem violates the criterion.
+
+**NOT APPLICABLE:** Use when the criterion genuinely does not apply to that workflow.
+
+**UNABLE TO VERIFY:** Use when screenshots or available access cannot establish the required behaviour.
+
+For example:
+- A screenshot cannot prove that scroll position is preserved after returning from a detail page.
+- A screenshot cannot prove that inline validation works while typing.
+- A screenshot cannot prove that a button has a working disabled-state explanation.
+
+Name the exact interaction that needs testing.
+
+Never mark a check as Pass based on assumptions.
+
+---
+
+# 11. PRIORITIZED IMPROVEMENT PLAN
+
+After completing the audit, identify the three highest-priority fixes.
+
+Rank them based on:
+1. How much they improve task completion.
+2. How much they reduce user mistakes.
+3. How much they improve security or prevent accidental actions.
+4. How frequently users encounter the issue.
+5. How severely the problem interrupts the workflow.
+
+For each priority, provide:
+
+- Priority rank.
+- Problem.
+- Affected screen.
+- What must change.
+- Expected user benefit.
+- How the fix will be verified.
+
+If fewer than three checks fail, report fewer fixes.
+
+Do not invent additional failures just to fill three positions.
+
+---
+
+# 12. IMPLEMENTATION RULES
+
+After presenting the audit, proceed with implementation.
+
+### Phase 1 — Audit
+Inspect the actual codebase, pages, routes, components, API calls, and responsive layouts.
+
+### Phase 2 — Prioritize
+Identify the most important usability problems.
+
+### Phase 3 — Implement
+Fix the problems using reusable components and existing architecture.
+
+### Phase 4 — Optimize
+Improve performance, motion, layout stability, and responsiveness.
+
+### Phase 5 — Verify
+Test the affected workflows and confirm that the changes work.
+
+### Phase 6 — Regression testing
+Confirm that existing pages and functionality remain intact.
+
+If a feature is already implemented correctly, preserve it rather than rewriting it.
+
+Do not introduce unnecessary database changes or backend endpoints for purely frontend usability improvements.
+
+---
+
+# 13. NON-NEGOTIABLE RULES
+
+1. Do not rebuild AURELIS FINANCIAL.
+2. Do not replace its existing technology stack.
+3. Do not remove working functionality.
+4. Do not redesign the brand unnecessarily.
+5. Do not invent audit evidence.
+6. Do not mark interaction-dependent checks as Pass based only on screenshots.
+7. Do not introduce unnecessary animations.
+8. Do not use colour as the only selected-state indicator.
+9. Do not rely exclusively on placeholders for form labels.
+10. Do not hide destructive actions inside routine controls.
+11. Do not fabricate financial totals, fees, or progress.
+12. Do not create fake success states.
+13. Do not compromise accessibility.
+14. Do not leave buttons or controls non-functional.
+15. Do not claim mobile testing without actual mobile verification.
+16. Do not perform unnecessary full-page reloads.
+
+# 14. FINAL DELIVERABLES
+
+At completion, provide:
+
+1. Complete ten-point UX audit table.
+2. Desktop audit results.
+3. Mobile audit results or explicit testing limitations.
+4. Three highest-priority fixes, or fewer if appropriate.
+5. List of files created.
+6. List of files modified.
+7. Description of implemented design improvements.
+8. Description of new interaction patterns.
+9. Performance improvements.
+10. Accessibility improvements.
+11. Testing results.
+12. Any remaining issues or limitations.
+
+**FINAL OBJECTIVE**
+
+Transform AURELIS FINANCIAL into a premium, intuitive, high-performance financial platform where users always understand what to do, where to do it, why an action is unavailable, and what happens after they interact with the interface.
+
+Every design decision must improve clarity, consistency, accessibility, confidence, or task completion.
+
+Do not optimize for visual effects at the expense of usability. Build an interface that feels effortless to use.

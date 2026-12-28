@@ -1,0 +1,1034 @@
+# MASTER IMPLEMENTATION PROMPT — AURELIS FINANCIAL
+## Secure OTP Authentication • Remember Me • Perceived Performance • Advanced UX Laws • Smoked Optical Glass Interactions
+
+Act as a senior full-stack engineer, authentication and security architect, frontend performance engineer, interaction designer, and UI motion specialist.
+
+Your task is to upgrade my existing, fully functional **AURELIS FINANCIAL** application with a comprehensive authentication enhancement, frontend performance optimization, advanced usability improvements, and premium interactive effects.
+
+**IMPORTANT: THE EXISTING APPLICATION IS ALREADY WORKING PROPERLY. DO NOT REBUILD IT.**
+
+You must inspect the current project, understand its architecture, identify the existing components and services, and extend them without damaging or replacing existing functionality.
+
+---
+
+# 1. PROJECT IDENTITY
+
+**Product:** AURELIS FINANCIAL  
+**Tagline:** Clarity in Finance. Confidence in Every Decision.  
+**Category:** All-in-One Financial Management Platform.
+
+Maintain the existing premium, minimalist, modern, corporate financial-product identity.
+
+The application must continue supporting:
+- Light mode and dark mode.
+- Existing dashboard and navigation.
+- Existing authentication and user management.
+- Existing financial management features.
+- Existing workspace creation functionality.
+- Existing backend and database.
+- Existing responsive layouts.
+- Existing API integrations.
+
+Do not remove, rename, redesign unnecessarily, or break any working feature.
+
+# 2. STRICT TECHNOLOGY REQUIREMENTS
+
+Preserve the existing technology stack exactly.
+
+### Frontend
+- React 19
+- Vite
+- TypeScript
+- Tailwind CSS v4
+- React Router v7
+- Leaflet 1.9
+- Lucide React
+
+### Backend
+- Python 3.11
+- FastAPI
+- Uvicorn ASGI
+- Pydantic v2
+- PyJWT
+- Argon2
+- HTTPX AsyncClient
+
+### Database
+- SQLAlchemy 2.0 typed ORM.
+- SQLite for local development.
+- PostgreSQL/Supabase-compatible production configuration through DATABASE_URL.
+
+### Communication
+- REST JSON APIs.
+- WebSockets for real-time updates where appropriate.
+
+Do not replace these technologies with alternative frameworks or introduce unnecessary dependencies.
+
+For the advanced visual effects, prefer native CSS, SVG, Canvas 2D, and lightweight TypeScript/JavaScript implementations.
+
+---
+
+# 3. EMAIL OTP AUTHENTICATION SYSTEM
+
+Implement a complete, production-oriented email OTP verification system.
+
+There are two primary entry points:
+
+1. CREATE AURELIS WORKSPACE
+2. SIGN IN TO WORKSPACE
+
+Both must trigger the appropriate email verification workflow.
+
+## A. CREATE AURELIS WORKSPACE
+
+When the user clicks **CREATE AURELIS WORKSPACE**:
+
+1. Open the existing workspace registration flow.
+2. Collect the required registration information:
+   - Full name.
+   - Email address.
+   - Password.
+   - Confirm password.
+   - Workspace name.
+3. Perform real-time inline validation.
+4. Check whether the email address is already registered.
+5. Validate password strength.
+6. Validate that the workspace name is acceptable.
+7. After valid submission, generate a secure six-digit OTP on the backend.
+8. Send the OTP to the submitted email address.
+9. Display a dedicated OTP verification interface.
+10. Create and activate the workspace only after successful OTP verification.
+
+### OTP verification interface
+
+Design a premium verification screen featuring:
+
+- Heading: VERIFY YOUR EMAIL.
+- Supporting text: "We've sent a verification code to your email address."
+- Masked email address.
+- Six individual OTP input cells.
+- Automatic focus movement.
+- Automatic focus selection.
+- Paste support for all six digits.
+- Backspace navigation.
+- Keyboard accessibility.
+- Mobile-friendly input.
+- Countdown timer.
+- Resend OTP option.
+- Change email option.
+- Verify button.
+- Clear error and success feedback.
+
+Example:
+
+`[ 4 ] [ 8 ] [ 2 ] [ 9 ] [ 1 ] [ 6 ]`
+
+When the OTP is correct:
+- Display a smooth success animation.
+- Show a verification confirmation.
+- Complete workspace creation.
+- Create the user's account and workspace relationships.
+- Establish the authenticated session.
+- Navigate to the appropriate workspace dashboard.
+
+When the OTP is incorrect:
+- Highlight the OTP input area.
+- Display a concise error message.
+- Preserve the entered email address.
+- Allow the user to try again within the permitted attempt limit.
+
+When the OTP expires:
+- Clearly display an expiration message.
+- Allow a new OTP to be requested.
+
+## B. SIGN IN TO WORKSPACE
+
+When the user clicks **SIGN IN TO WORKSPACE**:
+
+1. Display the existing login interface.
+2. Request email and password.
+3. Validate the information as the user types.
+4. Authenticate the credentials through the backend.
+5. If credentials are incorrect, show a clear inline error.
+6. If credentials are correct, initiate email OTP verification.
+7. Send a new secure OTP to the registered email address.
+8. Display the same premium OTP verification experience.
+9. After successful verification, establish the authenticated session.
+10. Redirect the user to their workspace.
+
+If the email has not been verified, guide the user through the appropriate email verification process.
+
+Do not authenticate users merely because they entered a correct OTP. The backend must first validate their credentials and associate the OTP with the correct authentication challenge.
+
+## C. OTP SECURITY REQUIREMENTS
+
+Implement OTP security on the backend, not in frontend JavaScript.
+
+Requirements:
+
+- Cryptographically secure random OTP generation.
+- Six-digit numeric OTP.
+- OTP expiration after approximately five minutes.
+- Store only a secure hash of the OTP, never the plaintext code.
+- Limit verification attempts.
+- Rate-limit OTP generation and verification.
+- Prevent repeated OTP abuse.
+- Invalidate previous OTP challenges when a new code is issued.
+- Bind each OTP to its user, email, purpose, and authentication challenge.
+- Prevent OTP reuse.
+- Prevent brute-force attempts.
+- Use generic responses where necessary to prevent account enumeration.
+- Ensure that OTP verification cannot be bypassed through frontend manipulation.
+- Never log OTP values, passwords, or authentication secrets.
+
+Suggested configurable environment variables:
+
+- OTP_EXPIRY_SECONDS
+- OTP_MAX_ATTEMPTS
+- OTP_RESEND_COOLDOWN_SECONDS
+- OTP_RATE_LIMIT
+- EMAIL_PROVIDER
+- EMAIL_FROM_ADDRESS
+- EMAIL_PROVIDER_API_KEY
+
+Use a configurable email delivery provider through the backend.
+
+Use HTTPX AsyncClient for asynchronous HTTP email-provider integrations where appropriate.
+
+If email credentials are missing:
+- Show a clear backend configuration message.
+- Do not falsely display an OTP as delivered.
+- Provide a development-only email testing mechanism if needed.
+- Never expose real OTPs in production responses.
+
+---
+
+# 4. REMEMBER ME FUNCTIONALITY
+
+Add a **REMEMBER ME** checkbox to the existing sign-in page.
+
+Position it neatly near the password field and sign-in button.
+
+Example:
+
+[✓] Remember me                         Forgot password?
+
+### Expected behaviour
+
+When unchecked:
+- Use the normal session lifetime.
+- End the persistent session according to the existing security policy.
+
+When checked:
+- Establish a longer-lived authenticated session.
+- Preserve the user's login across browser restarts.
+- Allow the user to return without repeatedly entering their credentials while the session remains valid.
+- Preserve the session securely using appropriately configured authentication cookies.
+
+### Security requirements
+
+- Never save the user's plaintext password.
+- Never store passwords in localStorage or sessionStorage.
+- Prefer Secure, HttpOnly, SameSite cookies.
+- Use refresh-token rotation where supported.
+- Store refresh-token hashes server-side where appropriate.
+- Implement server-side revocation.
+- Provide a logout mechanism that invalidates the session.
+- Use different session lifetimes for normal and remembered sessions.
+- Keep OTP verification separate from session persistence.
+
+Remember Me must not silently disable security verification.
+
+Also consider an optional **TRUST THIS DEVICE** option after successful OTP verification, but only implement it with a secure, revocable, server-managed trusted-device mechanism. Do not silently assume that Remember Me and trusted-device verification are the same feature.
+
+---
+
+# 5. PERCEIVED PERFORMANCE — MAKE THE APPLICATION FEEL INSTANT
+
+Users do not judge an application only by its actual loading time. They judge how quickly it responds, how stable it feels, and whether their actions produce immediate feedback.
+
+Implement a complete perceived-performance enhancement throughout the existing application.
+
+## A. Skeleton Screens Instead of Spinners
+
+Replace unnecessary loading spinners with realistic skeleton screens.
+
+Apply skeletons to:
+- Dashboard cards.
+- Financial statistics.
+- Tables.
+- Transaction lists.
+- Workspace task boards.
+- Charts.
+- Account cards.
+- Network map information panels.
+- Profile sections.
+- AI assistant history.
+- Settings panels.
+- Help Centre content.
+
+Skeletons should:
+- Match the actual dimensions of the content.
+- Preserve layout geometry.
+- Use subtle shimmer or pulse animation.
+- Support light and dark themes.
+- Avoid excessive animation.
+- Respect prefers-reduced-motion.
+
+Use small spinners only for compact operations where a skeleton is not appropriate.
+
+## B. Reserved Image Space
+
+Prevent layout shifts when images load.
+
+Every image container must:
+- Have a reserved width and height.
+- Use an appropriate aspect ratio.
+- Maintain its dimensions before the image loads.
+- Include a subtle placeholder.
+- Use object-fit appropriately.
+
+Avoid content jumping when images finish loading.
+
+Use width/height attributes, aspect-ratio, or fixed responsive containers where appropriate.
+
+## C. Blur-Up Image Loading
+
+Implement a premium blur-up loading technique.
+
+Expected behaviour:
+
+1. Show a low-resolution placeholder or lightweight blurred preview.
+2. Load the full-resolution image asynchronously.
+3. Transition smoothly from blurred to sharp.
+4. Preserve the reserved image dimensions.
+5. Avoid visible layout shifts.
+6. Handle image-loading failures gracefully.
+
+Do not download unnecessary high-resolution images when they are not visible.
+
+Use lazy loading for below-the-fold images.
+
+## D. Instant Button Feedback
+
+Every interactive button must react immediately when clicked or tapped.
+
+Examples:
+- Immediate pressed-state animation.
+- Subtle scale or depth change.
+- Immediate visual confirmation.
+- Loading state only when an operation genuinely requires waiting.
+- Disabled state when an action cannot be repeated.
+
+Do not make users wonder whether their click was registered.
+
+## E. Optimistic UI
+
+Implement optimistic updates wherever safe.
+
+Example: when a user clicks a favourite or reaction button:
+- Immediately fill the heart icon.
+- Animate the state change.
+- Send the API request in the background.
+- If successful, preserve the change.
+- If unsuccessful, revert the state and show an informative message.
+
+Apply this pattern to appropriate actions:
+- Favourite items.
+- Task completion.
+- Status changes.
+- Notifications.
+- Reactions.
+- Local preferences.
+- Other reversible interactions.
+
+Never optimistically display a successful financial transfer, payment, or security-sensitive operation before the backend confirms it.
+
+## F. Update Only the Changed Component
+
+Do not unnecessarily reload entire pages.
+
+Examples:
+- Updating a task should update its task card.
+- Adding a transaction should update the transaction list.
+- Changing a preference should update the affected setting.
+- Favouriting an item should update that button.
+- Marking a notification as read should update that notification.
+
+Use targeted React state updates, appropriate component boundaries, and caching strategies.
+
+Avoid unnecessary full-page re-renders, duplicate API calls, and unnecessary refetching.
+
+## G. Additional Performance Improvements
+
+Implement:
+- Lazy-loaded routes.
+- Dynamic imports where appropriate.
+- Code splitting.
+- Efficient React rendering.
+- Memoization only where beneficial.
+- Debounced search.
+- Request cancellation for obsolete requests.
+- Pagination or virtualized lists for large datasets.
+- Cached data where appropriate.
+- Optimized image delivery.
+- Efficient WebSocket subscriptions.
+- Cleanup of event listeners and subscriptions.
+- Proper error and retry states.
+
+Measure performance instead of assuming it is improved.
+
+Target:
+- Smooth 60 FPS interactions on supported devices.
+- Avoid long-running main-thread tasks.
+- Minimize layout shifts.
+- Avoid unnecessary JavaScript execution.
+- Keep animations efficient.
+
+Do not sacrifice accessibility or functionality to achieve animation performance.
+
+---
+
+# 6. THE FIVE UX LAWS — IMPLEMENT THROUGHOUT THE APPLICATION
+
+These five laws must influence the actual design and interaction behaviour, not merely appear as documentation.
+
+## LAW 01 — CHUNKING
+
+Break long numbers into readable groups.
+
+Examples:
+- Phone numbers: `+91 98765 43210`
+- Account numbers: `XXXX XXXX 4821`
+- Large financial values: `₹12,45,678.90`
+- OTP: six clearly separated digits.
+- Long transaction references: use grouped segments where appropriate.
+
+Use Indian number formatting for INR values.
+
+Implement reusable formatting utilities.
+
+Do not change the actual underlying numeric values or identifiers.
+
+## LAW 02 — INLINE VALIDATION
+
+Validate input as users type.
+
+Apply to:
+- Email addresses.
+- Passwords.
+- Confirm password.
+- Workspace names.
+- Phone numbers.
+- OTP fields.
+- Financial calculator inputs.
+- Profile information.
+- Support forms.
+
+Show:
+- Clear success indicators.
+- Helpful validation messages.
+- Password-strength feedback.
+- Required-field indicators.
+- Invalid-input styling.
+
+Do not show aggressive error messages before the user has interacted with a field.
+
+Validation must be accessible and understandable.
+
+Backend validation remains mandatory.
+
+## LAW 03 — PROGRESSIVE DISCLOSURE
+
+Show frequently used information first.
+
+Do not overwhelm users with every possible setting or advanced option immediately.
+
+Examples:
+- Show essential account settings first.
+- Place advanced security options inside expandable sections.
+- Show primary financial metrics before secondary analytics.
+- Keep advanced calculator parameters collapsible.
+- Display additional workspace details only when needed.
+
+Use expandable sections, tabs, accordions, and contextual actions.
+
+Maintain access to all existing features.
+
+## LAW 04 — RECOGNITION OVER RECALL
+
+Users should recognize available actions instead of remembering commands.
+
+Implement:
+- Visible keyboard shortcuts.
+- Tooltips for important icons.
+- Search suggestions.
+- Recent actions.
+- Contextual quick actions.
+- Clear navigation labels.
+- Suggested prompts in the AI assistant.
+- Visible filter and sorting controls.
+- Useful empty-state guidance.
+
+Where keyboard shortcuts exist, display them beside the relevant actions.
+
+Example:
+- Search: Ctrl + K
+- Save: Ctrl + S
+- Close dialog: Esc
+
+Ensure shortcuts do not interfere with browser or operating-system behaviour.
+
+## LAW 05 — CHANGE BLINDNESS
+
+Users often miss interface changes when those changes happen without visual feedback.
+
+Every meaningful state change should be communicated clearly.
+
+Implement:
+- Animated state transitions.
+- Smooth content updates.
+- Success indicators.
+- Subtle highlight effects on updated values.
+- Notification badges.
+- Animated toggles.
+- Progress transitions.
+- Status-change animations.
+- Confirmation feedback.
+
+Examples:
+- A completed task visibly moves into its new state.
+- A successful save displays a confirmation.
+- A changed financial metric briefly highlights.
+- A new notification appears with a subtle entrance animation.
+- A successful OTP verification triggers a visible transition.
+
+Animations must communicate meaning, not merely decorate the interface.
+
+---
+
+# 7. SMOKED OPTICAL GLASS — NINE ADVANCED MICRO-INTERACTIONS
+
+Create nine premium interactive effects inspired by smoked optical glass.
+
+The design language should include:
+- Dark translucent glass.
+- Soft blurred backgrounds.
+- Subtle reflections.
+- Layered depth.
+- Controlled highlights.
+- Liquid-like transitions.
+- Smooth spring physics.
+- Premium glass refraction-inspired visuals.
+
+These effects must run live in the browser.
+
+### Technical requirements
+
+Use:
+- Native CSS.
+- SVG.
+- Canvas 2D where useful.
+- Lightweight TypeScript/JavaScript.
+- 2D distance-field mathematics.
+- Smooth-minimum (smin) techniques.
+- Spring-based motion physics.
+
+Do not use After Effects, pre-rendered videos, or GIFs as substitutes for live interactions.
+
+Do not introduce a new animation framework just to implement these effects.
+
+Use efficient rendering techniques and avoid unnecessary React re-renders during animation.
+
+Aim for 60 FPS on supported hardware.
+
+Use requestAnimationFrame when appropriate, with proper cleanup.
+
+Respect reduced-motion preferences and provide simpler fallbacks for lower-powered devices.
+
+## 01. OTP FUSION
+
+Apply this effect to the email OTP verification interface.
+
+Design:
+- Six premium glass OTP cells.
+- Each cell has a smoked-glass appearance.
+- Active cell receives a subtle luminous outline.
+- Entered digits appear with a smooth spring animation.
+- Focus transitions feel liquid and connected.
+- Invalid OTP produces a restrained error animation.
+- Successful OTP verification creates a smooth fusion or confirmation effect.
+
+Interactions:
+- Automatic focus movement.
+- Paste support.
+- Keyboard navigation.
+- Backspace navigation.
+- Immediate feedback.
+
+The effect must remain readable and accessible.
+
+## 02. LIQUID TABS
+
+Apply to:
+- Dashboard navigation where appropriate.
+- Workspace sections.
+- Settings categories.
+- Financial tools categories.
+
+Design:
+- Active tab has a smooth liquid-glass background.
+- The active highlight moves between tabs.
+- Use spring interpolation.
+- Maintain clear active-state contrast.
+- Avoid excessive movement.
+
+## 03. REACTION DOCK
+
+Create a premium floating reaction dock where reactions are appropriate.
+
+Possible applications:
+- Notification reactions.
+- Activity feedback.
+- Workspace collaboration.
+- AI assistant feedback.
+
+Interactions:
+- Hover or focus reveals reactions.
+- Icons animate when selected.
+- The selected reaction fills immediately.
+- Backend confirmation happens asynchronously.
+- Failed requests revert the optimistic update.
+
+Do not add social-media-style reactions to financial transactions or sensitive operations where they would be inappropriate.
+
+## 04. FACE ID UNLOCK
+
+Create a premium biometric-inspired unlock animation for the authentication experience.
+
+Visual design:
+- Glass circular scanner.
+- Subtle scanning line.
+- Animated progress.
+- Face-recognition-inspired visual pattern.
+- Smooth unlock transition.
+
+IMPORTANT:
+This is a visual interaction unless actual biometric authentication is explicitly implemented through a supported browser or device authentication API.
+
+Never claim that facial recognition has occurred when it has not.
+
+Do not collect or store facial images.
+
+Use the animation as a visual transition after successful authentication or OTP verification.
+
+## 05. LIQUID RATING
+
+Apply to appropriate feedback components.
+
+Design:
+- Smooth liquid movement between rating levels.
+- Animated stars or rating indicators.
+- Glass-like reflections.
+- Immediate selected-state feedback.
+
+Use in:
+- Help Centre feedback.
+- Support experience.
+- Optional product feedback.
+
+Do not apply to financial credit ratings or other factual financial scores in a way that misrepresents their values.
+
+## 06. SPLIT CONFIRM
+
+Create a premium two-stage confirmation interaction.
+
+Use for:
+- Destructive actions.
+- Workspace deletion.
+- Removing team members.
+- Clearing demo data.
+- Important security settings.
+
+Interaction:
+1. Initial action displays a confirmation surface.
+2. The surface splits into two visually distinct choices.
+3. The user selects the intended action.
+4. A final confirmation is required for genuinely destructive operations.
+
+The user must always understand exactly what they are confirming.
+
+Never use animation to hide or obscure the consequences of an action.
+
+## 07. LIVE DOWNLOAD
+
+Apply to:
+- CSV exports.
+- PDF reports.
+- Financial statements.
+- Downloadable records.
+
+Visual design:
+- Glass download control.
+- Animated progress indicator.
+- Live progress state when actual progress information is available.
+- Completion animation.
+- Download-ready confirmation.
+
+Do not invent download progress percentages.
+
+If the backend does not provide progress information, show an indeterminate progress state rather than fabricated progress.
+
+Handle errors and retry options.
+
+## 08. MAGNETIC SAVE
+
+Apply to:
+- Save buttons.
+- Favourite actions.
+- Save preferences.
+- Save workspace changes.
+
+Interaction:
+- Subtle magnetic movement toward the pointer.
+- Soft spring return.
+- Glass reflection.
+- Immediate pressed-state feedback.
+- Smooth saved-state animation.
+
+Keep movement restrained.
+
+Disable pointer-based magnetic movement on touch devices and respect reduced-motion preferences.
+
+## 09. DYNAMIC CALL
+
+Create a premium dynamic calling interaction for appropriate communication interfaces.
+
+Potential use:
+- Contact support.
+- Request a callback.
+- Contact a financial advisor, if such a service is genuinely available.
+- Initiate an approved communication action.
+
+Visual design:
+- Expanding glass interaction.
+- Smooth circular wave.
+- Dynamic button state.
+- Animated connection indicator.
+
+Do not pretend that a call has been placed.
+
+Only display connecting, ringing, or connected states when supported by an actual communication integration.
+
+If no calling service exists, implement this as a polished callback-request or contact-support interaction instead.
+
+---
+
+# 8. SMOKED OPTICAL GLASS DESIGN SYSTEM
+
+Create a reusable visual system for all nine interactions.
+
+### Visual characteristics
+
+- Smoked translucent surfaces.
+- Layered glass panels.
+- Controlled backdrop blur.
+- Soft inner highlights.
+- Subtle edge reflections.
+- Delicate shadows.
+- Smooth spring transitions.
+- Minimal luminous accents.
+
+### Light mode
+
+Use subtle translucent white and neutral glass surfaces.
+
+Maintain sufficient contrast and avoid making the interface appear washed out.
+
+### Dark mode
+
+Use smoked charcoal glass with controlled reflections and soft highlights.
+
+Avoid excessive glow, neon colours, or distracting effects.
+
+### Performance rules
+
+- Avoid expensive full-screen blur filters.
+- Limit backdrop-filter usage.
+- Use transform and opacity for animations whenever possible.
+- Avoid continuously animating large areas.
+- Avoid unnecessary DOM nodes.
+- Avoid creating multiple animation loops for the same component.
+- Clean up animation frames and event listeners.
+- Use GPU-friendly properties where appropriate.
+- Provide fallbacks for unsupported browsers.
+
+The original AURELIS FINANCIAL identity must remain recognizable.
+
+---
+
+# 9. EMAIL DESIGN
+
+Create professional transactional email templates for:
+
+1. Workspace email verification.
+2. Sign-in OTP verification.
+3. OTP resend confirmation where appropriate.
+4. Successful email verification.
+5. Security-related login notification where appropriate.
+
+### Email visual identity
+
+Brand: AURELIS FINANCIAL.
+
+Tagline: Clarity in Finance. Confidence in Every Decision.
+
+Design:
+- Minimalist.
+- Premium.
+- Corporate.
+- Responsive.
+- Light and dark email-client compatible.
+- Clear typography.
+- Readable OTP.
+- Clear expiration time.
+- Security warning not to share the OTP.
+
+Example email structure:
+
+Subject: Your AURELIS FINANCIAL Verification Code
+
+Heading: Verify Your Email
+
+Body: Use the following verification code to securely continue to your AURELIS workspace.
+
+OTP: Six-digit verification code.
+
+Expiry: This code expires in five minutes.
+
+Security note: Never share this code with anyone.
+
+Use the configured email provider. Do not expose API keys in frontend code.
+
+---
+
+# 10. BACKEND IMPLEMENTATION
+
+Inspect existing models and authentication services before changing the database.
+
+Reuse existing tables wherever possible.
+
+Create or extend appropriate database models for:
+
+- Email verification status.
+- OTP challenges.
+- OTP purpose.
+- OTP expiration.
+- OTP attempt count.
+- OTP verification status.
+- Authentication sessions.
+- Refresh-token hashes.
+- Remembered sessions.
+- Trusted devices, if implemented.
+- Security event records.
+
+Use SQLAlchemy 2.0 typed models.
+
+Use timezone-aware timestamps.
+
+Use proper database indexes and relationships.
+
+Create database migrations or a safe schema-update mechanism compatible with the existing project.
+
+### Suggested API endpoints
+
+Adapt these to existing route conventions rather than duplicating routes.
+
+Authentication:
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/verify-otp
+- POST /api/auth/resend-otp
+- POST /api/auth/logout
+- POST /api/auth/refresh
+- GET /api/auth/session
+- POST /api/auth/forgot-password
+- POST /api/auth/reset-password
+
+Workspace:
+- POST /api/workspaces
+- GET /api/workspaces
+- GET /api/workspaces/current
+
+Security:
+- GET /api/security/sessions
+- DELETE /api/security/sessions/{session_id}
+- POST /api/security/trusted-devices
+- DELETE /api/security/trusted-devices/{device_id}
+
+Only add endpoints that are genuinely required and supported by the existing architecture.
+
+---
+
+# 11. ACCESSIBILITY AND RESPONSIVENESS
+
+Ensure the new experience works across:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Implement:
+- Keyboard navigation.
+- Visible focus indicators.
+- Accessible labels.
+- Appropriate ARIA attributes.
+- Screen-reader-friendly OTP controls.
+- Sufficient colour contrast.
+- Touch-friendly buttons.
+- Responsive glass interactions.
+- Reduced-motion support.
+
+Do not make essential functionality dependent on hover.
+
+---
+
+# 12. TESTING AND SECURITY VERIFICATION
+
+Thoroughly test all new functionality.
+
+### OTP testing
+- Correct OTP.
+- Incorrect OTP.
+- Expired OTP.
+- Reused OTP.
+- Resent OTP.
+- Too many attempts.
+- Rate-limit behaviour.
+- Wrong user or wrong email.
+- Workspace registration.
+- Existing account.
+- Unverified email.
+- Sign-in after verification.
+
+### Remember Me testing
+- Checkbox checked.
+- Checkbox unchecked.
+- Browser restart.
+- Session expiration.
+- Logout.
+- Refresh-token rotation.
+- Session revocation.
+- Cookie security configuration.
+
+### Performance testing
+- Skeleton rendering.
+- Image layout stability.
+- Blur-up transitions.
+- Optimistic updates.
+- API failure rollback.
+- Targeted list updates.
+- Animation performance.
+- Mobile responsiveness.
+- Reduced-motion mode.
+
+### Interaction testing
+Test all nine optical-glass effects independently.
+
+Verify that:
+- They work with mouse input.
+- They work with touch input where applicable.
+- They support keyboard interaction where relevant.
+- They do not cause layout shifts.
+- They do not interfere with normal controls.
+- They clean up animations correctly.
+- They maintain performance under normal use.
+
+---
+
+# 13. IMPLEMENTATION WORKFLOW
+
+Follow these phases in order.
+
+### PHASE 1 — PROJECT AUDIT
+Inspect the existing application, authentication flow, routing, database, API services, component architecture, theme system, and design tokens.
+
+Identify exactly what needs to be extended.
+
+### PHASE 2 — AUTHENTICATION
+Implement workspace creation OTP verification, sign-in OTP verification, email delivery, OTP security, and Remember Me.
+
+### PHASE 3 — PERCEIVED PERFORMANCE
+Implement skeleton screens, reserved image dimensions, blur-up image loading, instant feedback, optimistic updates, and targeted component updates.
+
+### PHASE 4 — FIVE UX LAWS
+Apply chunking, inline validation, progressive disclosure, recognition over recall, and visible animated state changes.
+
+### PHASE 5 — OPTICAL GLASS INTERACTIONS
+Implement all nine interactions as reusable components with consistent styling and motion behaviour.
+
+### PHASE 6 — RESPONSIVENESS AND ACCESSIBILITY
+Verify desktop, tablet, mobile, keyboard, screen-reader, and reduced-motion experiences.
+
+### PHASE 7 — TESTING AND FINAL VERIFICATION
+Run the application, test backend and frontend integrations, inspect terminal output, fix errors, and verify all previous functionality.
+
+---
+
+# 14. NON-NEGOTIABLE RULES
+
+1. Do not rebuild the existing application.
+2. Do not replace the specified technology stack.
+3. Do not delete existing features.
+4. Do not change the brand identity unnecessarily.
+5. Do not hardcode OTPs.
+6. Do not store plaintext passwords.
+7. Do not expose email-provider credentials or authentication secrets.
+8. Do not bypass backend authentication.
+9. Do not fake email delivery.
+10. Do not claim biometric authentication without a real implementation.
+11. Do not fabricate download progress.
+12. Do not show fake financial operation success.
+13. Do not reload entire pages for small updates.
+14. Do not use unnecessary animation frameworks.
+15. Do not sacrifice accessibility for visual effects.
+16. Do not leave unfinished buttons or placeholder interactions.
+17. Do not introduce duplicate database tables or API routes unnecessarily.
+18. Preserve all currently working pages and functionality.
+
+# 15. FINAL EXPECTED RESULT
+
+Deliver an upgraded AURELIS FINANCIAL experience featuring:
+
+- Secure email OTP verification during workspace creation.
+- Secure email OTP verification during sign-in.
+- Remember Me functionality.
+- Optional secure trusted-device support.
+- Premium OTP Fusion interaction.
+- Skeleton screens instead of unnecessary spinners.
+- Stable image layouts.
+- Blur-up image loading.
+- Instant button responses.
+- Safe optimistic UI.
+- Targeted component updates.
+- All five UX laws applied throughout the product.
+- Nine live Smoked Optical Glass micro-interactions.
+- Smooth, accessible, responsive motion.
+- Improved perceived performance.
+- Production-oriented authentication and session security.
+
+**MOST IMPORTANT: The application must remain fully functional. The objective is to make the existing AURELIS FINANCIAL platform feel faster, more secure, more intuitive, and significantly more premium—not to replace the application that already works.**
+
+At the end, provide:
+1. A list of files created.
+2. A list of files modified.
+3. Database changes and migration instructions.
+4. Required environment variables.
+5. Email-provider setup instructions.
+6. New API endpoints.
+7. Authentication and OTP test results.
+8. Performance and interaction test results.
+9. Any remaining configuration requirements.
+
+Do not report a feature as completed unless it has actually been implemented and tested.

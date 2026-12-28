@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Owner-only private user profile storing PII and Google Workspace sync preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Authentication UID of the profile owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the Google account."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "preferredHub": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional preferred regional treasury hub label."
+        },
+        "gmailConnected": {
+          "type": "boolean",
+          "description": "Whether Gmail API access is actively linked for the current profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "gmailConnected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceNote": {
+      "title": "WorkspaceNote",
+      "description": "Cross-device synced treasury brief or correspondence follow-up owned by a verified user.",
+      "type": "object",
+      "properties": {
+        "noteId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Document identifier matching the Firestore path wildcard."
+        },
+        "ownerUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Owner Firebase Auth UID matching the parent user document."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Short executive note headline."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Detailed financial note or correspondence action summary."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["treasury", "fx", "liquidity", "compliance", "mail"],
+          "maxLength": 32,
+          "description": "Domain classification of the workspace brief."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "high", "urgent"],
+          "maxLength": 16,
+          "description": "Operational priority level."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"],
+          "maxLength": 16,
+          "description": "Lifecycle status; archived is a terminal locked state."
+        },
+        "tags": {
+          "type": "array",
+          "maxLength": 6,
+          "description": "Bounded optional array of up to 6 short tag strings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of note creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "noteId",
+        "ownerUid",
+        "title",
+        "body",
+        "category",
+        "priority",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-isolated PII and Google Workspace sync settings for user {userId}."
+    },
+    "/users/{userId}/workspaceNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceNote" },
+      "description": "Cross-device synced treasury and mail follow-up notes owned exclusively by {userId}."
+    }
+  }
+}

@@ -1,0 +1,1072 @@
+# AURELIS FINANCIAL — MASTER SECURITY, DEPLOYMENT RESILIENCE & DATA PRIVACY HARDENING PROMPT
+
+## ROLE
+
+Act as a senior application security engineer, full-stack architect, DevSecOps engineer, database security specialist, privacy engineer, and production reliability specialist.
+
+Your task is to conduct a comprehensive security, privacy, deployment-resilience, and production-readiness audit of my existing AURELIS FINANCIAL application.
+
+Inspect the actual source code, frontend, backend, database configuration, authentication system, API endpoints, deployment configuration, dependencies, and data-handling practices.
+
+Identify vulnerabilities and implement appropriate fixes.
+
+**IMPORTANT: AURELIS FINANCIAL IS ALREADY FUNCTIONAL. DO NOT REBUILD IT.**
+
+The objective is to secure and strengthen the existing application without breaking its functionality, changing its identity, or replacing its architecture.
+
+Do not simply generate a security checklist. Inspect the real implementation, identify evidence of problems, make necessary changes, and verify the fixes.
+
+---
+
+# 1. PROJECT IDENTITY
+
+Product: AURELIS FINANCIAL
+
+Tagline: Clarity in Finance. Confidence in Every Decision.
+
+Category: All-in-One Financial Management Platform.
+
+Preserve:
+- Existing branding and visual identity.
+- Existing dashboard and pages.
+- Existing authentication workflows.
+- Existing email OTP verification.
+- Existing Remember Me functionality.
+- Existing workspace creation.
+- Existing financial tools.
+- Existing transaction management.
+- Existing AI assistant.
+- Existing database records.
+- Existing APIs and integrations.
+- Existing light and dark themes.
+
+Do not remove or unnecessarily redesign working functionality.
+
+# 2. STRICT TECHNOLOGY STACK
+
+Do not replace the existing technology stack.
+
+### Frontend
+- React 19
+- Vite
+- TypeScript
+- Tailwind CSS v4
+- React Router v7
+- Leaflet 1.9
+- Lucide React
+
+### Backend
+- Python 3.11
+- FastAPI
+- Uvicorn ASGI
+- Pydantic v2
+- PyJWT
+- Argon2
+- HTTPX AsyncClient
+
+### Database
+- SQLAlchemy 2.0 typed ORM.
+- SQLite for local development.
+- PostgreSQL/Supabase-ready production configuration through DATABASE_URL.
+
+### Communication
+- REST JSON APIs.
+- WebSockets where appropriate.
+
+Preserve the current implementation unless a specific security issue requires a change.
+
+---
+
+# 3. DEPLOYMENT RESILIENCE — AUTOMATIC CHUNK LOAD ERROR RECOVERY
+
+## Problem
+
+When a new application version is deployed, users may still have an older version of the application open in their browser.
+
+The older application may attempt to load a JavaScript chunk that no longer exists on the server.
+
+This can cause:
+- 404 responses for old JavaScript chunks.
+- Failed dynamic imports.
+- Blank screens.
+- Broken lazy-loaded routes.
+- React lazy-loading errors.
+- Vite module preload errors.
+- Browser-specific module import errors.
+
+Examples include:
+- Failed to fetch dynamically imported module.
+- ChunkLoadError: Loading chunk failed.
+- Importing a module script failed.
+- Vite preload errors.
+
+This must be handled gracefully.
+
+## A. Implement automatic recovery
+
+Add centralized handling for failed dynamic imports and stale deployment assets.
+
+For Vite:
+- Listen for the `vite:preloadError` event.
+- Handle relevant dynamic import failures.
+- Use `event.preventDefault()` where appropriate to prevent an uncontrolled error from taking over.
+- Trigger a controlled recovery process.
+
+For React:
+- Handle lazy-loaded component failures.
+- Use an appropriate Error Boundary.
+- Provide a recovery action when automatic recovery is not possible.
+
+For other supported browsers:
+- Handle equivalent module-loading failures without relying exclusively on browser-specific error messages.
+
+## B. Reload protection
+
+Implement a safe automatic reload mechanism.
+
+Required behaviour:
+
+1. Detect a genuine stale-chunk or failed-module-loading condition.
+2. Check whether an automatic recovery reload has already been attempted recently.
+3. If no reload has been attempted within the previous 10 seconds, record the attempt and reload the application once.
+4. If another chunk-loading failure occurs within the 10-second protection window, do not immediately reload again.
+5. Display a recovery screen with a manual refresh option if automatic recovery cannot proceed.
+6. Never create an infinite reload loop.
+
+Use an appropriate browser storage mechanism, such as sessionStorage, to maintain a tab-scoped recovery marker.
+
+Do not use an unreliable implementation that clears the recovery marker immediately before another failed import can trigger a repeated reload.
+
+The cooldown must be measured using actual timestamps.
+
+## C. Successful recovery
+
+After a successful application boot:
+- Allow normal navigation.
+- Restore the user's appropriate application state where possible.
+- Avoid unnecessarily logging out authenticated users.
+- Preserve valid authentication sessions.
+- Restore the originally requested route where possible.
+- Avoid losing unsaved user input where it can safely be preserved.
+
+## D. Deployment strategy
+
+Improve the deployment process to reduce the likelihood of stale chunks.
+
+Requirements:
+- Use content-hashed static asset filenames.
+- Configure appropriate cache headers.
+- Cache immutable hashed assets for a long duration.
+- Revalidate HTML entry documents appropriately.
+- Keep previous release assets available during deployment transitions when hosting supports it.
+- Avoid deleting old assets while users may still reference them.
+- Ensure the application entry document references the correct current assets.
+- Avoid caching HTML indefinitely.
+
+Do not assume that every hosting provider supports the same deployment strategy. Inspect the actual hosting configuration first.
+
+## E. Recovery testing
+
+Test:
+- An old browser tab after a new deployment.
+- A removed JavaScript chunk.
+- A failed dynamic import.
+- A failed lazy-loaded route.
+- A repeated loading failure.
+- A successful recovery reload.
+- A failure occurring within the 10-second cooldown.
+- Recovery without losing authentication.
+- Recovery when the requested route is not the homepage.
+
+The final application must never silently leave users with a permanent blank screen because of a recoverable stale-chunk error.
+
+---
+
+# 4. COMPREHENSIVE APPLICATION SECURITY HARDENING
+
+Conduct a full security review covering the frontend, backend, database, API, deployment infrastructure, and third-party integrations.
+
+The following controls are mandatory.
+
+## A. API KEYS AND SECRET MANAGEMENT
+
+1. Never expose private API keys in frontend JavaScript.
+2. Never place secrets in public environment variables.
+3. Keep database connection strings on the backend.
+4. Keep email-provider API keys on the backend.
+5. Keep Gemini or other AI-provider API keys on the backend.
+6. Keep JWT signing secrets on the backend.
+7. Keep payment-provider secrets on the backend.
+8. Never commit `.env` files containing real credentials.
+9. Maintain an appropriate `.env.example` containing placeholders only.
+10. Inspect Git history for accidentally committed secrets.
+11. Remove exposed secrets from repository history where appropriate.
+12. Immediately rotate and revoke credentials that have been exposed.
+13. Use different secrets for development, testing, and production.
+14. Use the hosting provider's secret-management facilities wherever available.
+
+### Public database keys
+
+If Supabase is used:
+
+- Only the intended publishable or anonymous client key may be exposed in the frontend.
+- Never expose the Supabase service-role key.
+- Never expose privileged database credentials.
+- Never assume that an anonymous key is safe without database access policies.
+- Enforce Row Level Security on all appropriate exposed tables.
+
+A public key is not a replacement for authentication or authorization.
+
+## B. DATABASE SECURITY AND ROW LEVEL SECURITY
+
+Implement strict record-level access protection.
+
+Requirements:
+- Enable PostgreSQL Row Level Security where applicable.
+- Create explicit policies for SELECT, INSERT, UPDATE, and DELETE.
+- Restrict records to their authorized owners or workspace members.
+- Enforce workspace membership and role permissions.
+- Prevent users from accessing another user's financial records.
+- Protect transactions, accounts, investments, reports, tasks, and support records.
+- Use deny-by-default access policies where appropriate.
+
+For SQLite development, implement equivalent authorization checks in the backend because PostgreSQL RLS policies do not apply to SQLite.
+
+Do not rely exclusively on frontend filtering.
+
+## C. SERVER-SIDE AUTHENTICATION AND AUTHORIZATION
+
+Every protected backend endpoint must verify:
+
+- The authentication session.
+- The authenticated user.
+- The user's workspace membership where relevant.
+- The user's permissions.
+- The requested record's ownership or authorized access.
+- The requested action's authorization.
+
+Never trust:
+- User IDs supplied by the frontend.
+- Workspace IDs supplied by the frontend.
+- Role names supplied by the frontend.
+- Account ownership claims.
+- Transaction ownership claims.
+- URL identifiers without server-side authorization.
+
+The backend must independently establish which records the user can access.
+
+## D. PREVENT IDOR AND RECORD ACCESS VULNERABILITIES
+
+Prevent Insecure Direct Object Reference vulnerabilities.
+
+Example of a vulnerable situation:
+
+A user changes an invoice ID in the URL and receives another user's invoice.
+
+Prevent this throughout AURELIS FINANCIAL.
+
+Apply ownership and authorization checks to:
+- Accounts.
+- Transactions.
+- Invoices.
+- Payments.
+- Investment records.
+- Reports.
+- Workspace tasks.
+- Team members.
+- Support tickets.
+- Uploaded files.
+- Export requests.
+
+Test with multiple separate user accounts and workspaces.
+
+Changing an ID, UUID, or request parameter must never provide unauthorized access.
+
+## E. FIELD-LEVEL AUTHORIZATION AND TAMPERING PROTECTION
+
+Prevent unauthorized modification of protected fields.
+
+Never accept arbitrary database model fields directly from frontend request bodies.
+
+Use explicit Pydantic request schemas and allowlisted fields.
+
+Protect fields such as:
+- User ID.
+- Workspace ID.
+- Account ownership.
+- User roles.
+- Permissions.
+- Email verification status.
+- Account balances.
+- Transaction status.
+- Payment status.
+- Administrative flags.
+- Security settings.
+- Created timestamps.
+
+Recalculate or validate sensitive financial values on the backend.
+
+Do not trust frontend-calculated totals as authoritative financial records.
+
+## F. INPUT VALIDATION AND QUERY SECURITY
+
+- Validate every API request.
+- Use Pydantic v2 schemas.
+- Validate query parameters.
+- Validate path parameters.
+- Validate request bodies.
+- Enforce sensible input length limits.
+- Validate numeric ranges.
+- Validate file metadata.
+- Use SQLAlchemy parameterized queries and bound parameters.
+- Never construct SQL queries by concatenating untrusted input.
+- Avoid unsafe raw SQL.
+- Validate WebSocket messages.
+- Validate third-party webhook payloads.
+
+Protect against:
+- SQL injection.
+- Command injection.
+- Malformed JSON.
+- Mass assignment.
+- Invalid data types.
+- Unexpected large requests.
+- Path traversal.
+- Malicious serialized input.
+
+## G. XSS AND CONTENT PROTECTION
+
+Prevent cross-site scripting and unsafe content injection.
+
+Requirements:
+- Escape user-generated content appropriately.
+- Sanitize HTML if HTML input is genuinely required.
+- Avoid unsafe HTML rendering.
+- Avoid unsafe DOM manipulation.
+- Validate rich-text content.
+- Use safe URL handling.
+- Apply an appropriate Content Security Policy.
+- Prevent untrusted content from becoming executable JavaScript.
+
+Pay particular attention to:
+- User profiles.
+- Workspace descriptions.
+- Transaction descriptions.
+- Support messages.
+- AI-generated content.
+- Imported records.
+- Uploaded documents.
+
+## H. FILE UPLOAD SECURITY
+
+Secure all file-upload functionality.
+
+Requirements:
+- Restrict allowed file types.
+- Validate file extensions and actual file content.
+- Set file-size limits.
+- Generate safe server-side filenames.
+- Prevent path traversal.
+- Do not trust browser-provided MIME types.
+- Prevent executable uploads.
+- Store private documents outside public static directories.
+- Enforce ownership checks before file access.
+- Restrict download permissions.
+- Use malware scanning where available and appropriate.
+- Avoid exposing internal storage paths.
+
+Financial statements and private reports must never become publicly accessible through predictable URLs.
+
+## I. API RESPONSE MINIMIZATION
+
+Return only information required by the requesting feature.
+
+Never expose:
+- Password hashes.
+- OTP hashes.
+- JWT secrets.
+- Refresh-token hashes.
+- Private API keys.
+- Internal authentication metadata.
+- Unnecessary personal information.
+- Other users' records.
+- Internal stack traces.
+- Database credentials.
+
+Use dedicated Pydantic response models.
+
+Avoid returning complete SQLAlchemy objects directly.
+
+## J. SECURITY HEADERS AND TRANSPORT SECURITY
+
+Implement appropriate production security headers.
+
+Evaluate and configure:
+
+- Strict-Transport-Security.
+- Content-Security-Policy.
+- X-Content-Type-Options.
+- Referrer-Policy.
+- Frame protection through CSP frame-ancestors.
+- Permissions-Policy.
+- Appropriate cache-control directives for private responses.
+
+Additional requirements:
+- Force HTTPS in production.
+- Redirect HTTP to HTTPS at the appropriate infrastructure layer.
+- Use secure cookie settings.
+- Configure trusted proxy behaviour correctly.
+- Avoid leaking server versions or debugging details.
+
+Do not apply overly restrictive headers that break legitimate application functionality. Test the final policy.
+
+## K. CORS AND API ACCESS
+
+- Allow only trusted production origins.
+- Use explicit development origins.
+- Avoid unrestricted wildcard CORS policies.
+- Configure credentials correctly.
+- Restrict allowed methods.
+- Restrict allowed headers.
+- Review WebSocket origin handling.
+- Do not mistake CORS for authentication or authorization.
+
+## L. AUTHENTICATION AND LOGIN PROTECTION
+
+The existing OTP and Remember Me systems must remain functional.
+
+Verify:
+- Argon2 password hashing.
+- Secure OTP generation and verification.
+- OTP expiration and attempt limits.
+- Login rate limiting.
+- Secure refresh-token handling.
+- Refresh-token rotation where supported.
+- Session expiration.
+- Server-side session revocation.
+- Secure, HttpOnly, SameSite cookies.
+- Password reset protections.
+- Logout invalidation.
+
+Add appropriate protection against automated login abuse.
+
+## M. BOT PROTECTION
+
+Introduce bot protection where the threat model justifies it.
+
+Consider:
+- Login rate limits.
+- OTP resend limits.
+- Registration limits.
+- Suspicious request detection.
+- Progressive delays.
+- CAPTCHA or privacy-conscious bot verification for suspicious activity.
+
+Do not add intrusive CAPTCHA to every ordinary interaction without a security reason.
+
+Ensure legitimate users can still authenticate reliably.
+
+## N. DEPENDENCY SECURITY
+
+Inspect the complete dependency tree.
+
+Requirements:
+- Identify outdated packages.
+- Detect known vulnerabilities.
+- Inspect transitive dependencies.
+- Check frontend and backend dependencies.
+- Review abandoned packages.
+- Remove unused dependencies.
+- Pin or constrain dependencies appropriately.
+- Avoid unverified packages.
+- Review dependency changes before upgrading.
+- Run vulnerability scans before production releases.
+
+Use appropriate tools such as:
+- npm audit.
+- pip-audit.
+- OSV Scanner.
+- GitHub Dependabot or equivalent.
+- Secret scanning tools.
+
+Do not automatically apply major-version upgrades that may break the application.
+
+---
+
+# 5. PRIVACY, DATA PROTECTION AND GDPR READINESS
+
+Build privacy into the application rather than treating it as an afterthought.
+
+IMPORTANT:
+
+Do not automatically claim that AURELIS FINANCIAL is GDPR compliant.
+
+Determine which privacy and data-protection laws apply based on:
+- The user's location.
+- The company's operating location.
+- The location of customers.
+- The services being provided.
+- The locations where personal data is processed.
+- The relevant third-party providers.
+
+Support GDPR requirements where applicable, while also considering applicable Indian data-protection requirements, including the Digital Personal Data Protection framework and relevant rules in force.
+
+This is a technical implementation task, not a legal compliance certification.
+
+## A. CONSENT BEFORE NON-ESSENTIAL TRACKING
+
+Audit all:
+- Analytics scripts.
+- Advertising trackers.
+- Marketing pixels.
+- Session replay tools.
+- Behavioural tracking.
+- Third-party cookies.
+- External tracking SDKs.
+
+Requirements:
+- Do not activate non-essential tracking before valid consent where consent is legally required.
+- Separate essential functionality from optional analytics and marketing.
+- Provide a clear consent interface.
+- Provide granular choices where appropriate.
+- Do not use deceptive consent patterns.
+- Allow users to change their choices.
+- Record consent decisions where required.
+
+If no third-party trackers exist, do not add a tracking system merely to demonstrate consent management.
+
+## B. PRIVACY AND CONSENT MANAGEMENT
+
+Create a privacy preference system that supports:
+
+- Essential functionality.
+- Optional analytics.
+- Optional marketing.
+- Optional personalization.
+- Third-party processing disclosures.
+- Consent acceptance.
+- Consent rejection.
+- Consent withdrawal.
+- Consent history where required.
+
+Make the privacy interface accessible through appropriate settings and consent-management controls.
+
+Consent must be recorded securely with relevant details, such as:
+- User or consent identifier.
+- Consent category.
+- Choice.
+- Timestamp.
+- Applicable policy version.
+- Collection method.
+
+Avoid storing unnecessary identifying information.
+
+## C. DATA MINIMIZATION
+
+Collect only information genuinely needed for the application's functionality.
+
+Requirements:
+- Review every registration field.
+- Review profile information.
+- Review financial records.
+- Review analytics events.
+- Review support forms.
+- Review AI assistant data collection.
+- Remove unnecessary personal data collection.
+- Avoid collecting sensitive information without a legitimate requirement.
+
+Do not use financial records for unrelated analytics or marketing without an appropriate legal basis.
+
+## D. DATA RETENTION
+
+Create a clear retention strategy.
+
+Define retention rules for:
+- Account information.
+- Financial transactions.
+- Login and security logs.
+- OTP challenges.
+- Authentication sessions.
+- Support tickets.
+- AI conversations.
+- Uploaded documents.
+- Analytics data.
+- Consent records.
+
+Delete expired OTP challenges and revoke expired sessions.
+
+Do not delete financial records that must be retained for legitimate legal, accounting, or regulatory reasons without first evaluating the applicable retention obligations.
+
+## E. USER DATA ACCESS AND EXPORT
+
+Where applicable, provide users with a way to request or access a copy of their personal data.
+
+Support suitable export formats, such as:
+- JSON.
+- CSV.
+- PDF for appropriate reports.
+
+Requirements:
+- Authenticate the requesting user.
+- Verify ownership.
+- Export only authorized data.
+- Avoid including private data belonging to other users.
+- Protect generated export files.
+- Expire temporary download links.
+- Record relevant export events where appropriate.
+
+## F. DATA DELETION AND ACCOUNT CLOSURE
+
+Implement a secure account deletion or closure workflow.
+
+Requirements:
+- Require reauthentication for sensitive deletion requests.
+- Explain the consequences.
+- Clearly distinguish account deactivation from permanent deletion.
+- Allow users to request deletion of eligible personal data.
+- Identify associated workspaces and records.
+- Handle ownership transfers where necessary.
+- Apply retention exceptions where legally required.
+- Delete or anonymize eligible data.
+- Revoke authentication sessions.
+- Revoke trusted devices.
+- Remove or expire temporary files.
+- Handle backups according to a documented retention policy.
+- Record the completion status.
+
+Do not claim that all data has been permanently erased if copies remain in backups or legally retained records.
+
+## G. THIRD-PARTY VENDORS AND DATA SHARING
+
+Inventory every external provider that processes user data.
+
+Examples may include:
+- Email delivery.
+- AI services.
+- Analytics.
+- Hosting.
+- Database providers.
+- File storage.
+- Payment integrations.
+- Geocoding services.
+- Error monitoring.
+
+For each provider, document:
+- What information is shared.
+- Why it is shared.
+- Whether personal data is involved.
+- Where processing occurs, where known.
+- Whether an appropriate contractual arrangement is required.
+- Whether international data transfers occur.
+- Whether the provider offers appropriate privacy and security controls.
+
+Do not silently send financial records or personal information to third-party AI services.
+
+Minimize and redact data before external transmission wherever possible.
+
+## H. PRIVACY POLICY AND COOKIE DISCLOSURE
+
+Ensure the application has appropriate privacy and cookie information.
+
+The privacy documentation should explain:
+- What personal data is collected.
+- Why it is collected.
+- How it is used.
+- Where it is stored.
+- Which providers process it.
+- How long it is retained.
+- How users can exercise their rights.
+- How users can contact the organization.
+- Applicable legal bases where relevant.
+
+Do not generate fabricated legal claims or invent company registration information.
+
+Mark draft policies for legal review.
+
+## I. DATA BREACH RESPONSE
+
+Create a documented security incident response process.
+
+Requirements:
+- Detect suspicious activity.
+- Log relevant security events.
+- Protect logs from unauthorized modification.
+- Avoid recording passwords, OTPs, or secrets.
+- Identify potentially affected records.
+- Support incident investigation.
+- Define internal escalation.
+- Define notification responsibilities.
+- Document applicable notification deadlines based on relevant law.
+- Preserve appropriate evidence.
+- Record remediation actions.
+
+Do not invent a universal breach notification deadline. Determine the applicable requirements based on jurisdiction and the nature of the incident.
+
+---
+
+# 6. SECURITY TESTING AND VULNERABILITY VERIFICATION
+
+Perform real tests against the existing application.
+
+Do not rely exclusively on static code inspection.
+
+Use safe test accounts and a non-production environment wherever possible.
+
+## A. AUTHORIZATION TESTS
+
+Create at least two independent test users and, where appropriate, two workspaces.
+
+Test:
+- User A accessing User B's account.
+- User A accessing User B's transactions.
+- User A accessing User B's invoices.
+- User A accessing User B's reports.
+- User A accessing User B's workspace.
+- User A modifying User B's records.
+- User A accessing another workspace's resources.
+- A normal member attempting an administrator-only action.
+
+All unauthorized attempts must be rejected by the backend.
+
+## B. FIELD TAMPERING TESTS
+
+Attempt to modify protected fields through API requests.
+
+Examples:
+- user_id.
+- workspace_id.
+- role.
+- is_admin.
+- is_verified.
+- account_balance.
+- transaction_status.
+- payment_status.
+
+Verify that unauthorized modifications are rejected or ignored according to the endpoint's intended behaviour.
+
+## C. INPUT SECURITY TESTS
+
+Test:
+- SQL injection payloads.
+- HTML injection.
+- Script injection.
+- Unexpected JSON structures.
+- Oversized requests.
+- Invalid numeric values.
+- Invalid UUIDs.
+- Path traversal attempts.
+- Malformed query parameters.
+- Unauthorized WebSocket messages.
+
+Use safe, controlled test inputs.
+
+## D. FILE SECURITY TESTS
+
+Test:
+- Disallowed file extensions.
+- MIME-type mismatches.
+- Oversized files.
+- Malformed files.
+- Unauthorized downloads.
+- Filename manipulation.
+- Path traversal.
+- Public access to private documents.
+
+## E. AUTHENTICATION TESTS
+
+Test:
+- Incorrect passwords.
+- Repeated login attempts.
+- OTP brute-force attempts.
+- OTP expiration.
+- OTP reuse.
+- Excessive resend attempts.
+- Invalid refresh tokens.
+- Revoked sessions.
+- Expired sessions.
+- Logout behaviour.
+- Remember Me session behaviour.
+
+## F. SECURITY CONFIGURATION TESTS
+
+Verify:
+- No exposed private API keys.
+- No committed secrets.
+- No unrestricted production CORS.
+- No publicly accessible private database records.
+- No debug mode in production.
+- No unnecessary server banners.
+- Correct HTTPS enforcement.
+- Secure authentication cookies.
+- Correct security headers.
+- No unnecessary sensitive API responses.
+
+## G. DEPENDENCY TESTS
+
+Run frontend and backend dependency vulnerability scans.
+
+Report:
+- Vulnerable package.
+- Installed version.
+- Severity.
+- Available remediation.
+- Whether the upgrade is safe.
+- Whether further manual investigation is needed.
+
+Do not claim that the application is vulnerability-free simply because automated scanners return no findings.
+
+---
+
+# 7. PRODUCTION CONFIGURATION AND ENVIRONMENT SECURITY
+
+Audit all environment-specific configurations.
+
+Create or update:
+- `.env.example`.
+- Production environment documentation.
+- Development environment documentation.
+- Deployment configuration.
+- Secret-management instructions.
+
+Requirements:
+- Keep secrets outside source control.
+- Separate development and production settings.
+- Disable debug mode in production.
+- Configure trusted hosts.
+- Configure trusted proxy headers carefully.
+- Use secure database connections.
+- Configure appropriate CORS origins.
+- Set safe cookie settings.
+- Configure HTTPS.
+- Avoid verbose production error responses.
+- Use appropriate logging levels.
+- Ensure secrets are not printed during startup.
+
+Do not put real secrets into generated documentation or code examples.
+
+---
+
+# 8. IMPLEMENTATION WORKFLOW
+
+Follow these phases.
+
+## PHASE 1 — COMPLETE PROJECT AUDIT
+
+Inspect:
+- Repository structure.
+- Git history.
+- Frontend configuration.
+- Vite configuration.
+- React Router.
+- Lazy-loaded routes.
+- Error boundaries.
+- Backend authentication.
+- API endpoints.
+- SQLAlchemy models.
+- Database permissions.
+- Supabase configuration, if present.
+- Environment variables.
+- Deployment configuration.
+- Third-party providers.
+- Dependencies.
+- Data collection and retention.
+
+Identify existing protections before modifying anything.
+
+## PHASE 2 — DEPLOYMENT RESILIENCE
+
+Implement:
+- Stale-chunk detection.
+- Controlled automatic recovery.
+- Ten-second reload protection.
+- Recovery fallback UI.
+- Safe asset caching.
+- Deployment compatibility improvements.
+
+## PHASE 3 — SECURITY HARDENING
+
+Implement:
+- Secret protection.
+- Git secret remediation.
+- RLS where applicable.
+- Server-side authorization.
+- Record ownership validation.
+- Field-level authorization.
+- Input validation.
+- Query protection.
+- XSS protection.
+- File upload protection.
+- Response minimization.
+- Security headers.
+- HTTPS.
+- CORS restrictions.
+- Bot protection where appropriate.
+- Dependency scanning.
+
+Reuse existing secure authentication features rather than implementing duplicate systems.
+
+## PHASE 4 — PRIVACY IMPLEMENTATION
+
+Implement:
+- Consent management where applicable.
+- Data minimization.
+- Retention policies.
+- Data export.
+- Deletion and closure workflows.
+- Vendor inventory.
+- Privacy disclosures.
+- Breach response documentation.
+
+## PHASE 5 — SECURITY AND REGRESSION TESTING
+
+Run the complete security tests.
+
+Confirm that all existing features still work.
+
+## PHASE 6 — FINAL VERIFICATION
+
+Produce a detailed report of:
+- What was inspected.
+- What vulnerabilities were found.
+- What was fixed.
+- What was tested.
+- What remains unresolved.
+- What production configuration is required.
+
+---
+
+# 9. REQUIRED AUDIT REPORT
+
+Before making changes, provide an evidence-based audit.
+
+Use this table:
+
+| Security / Reliability Check | Pass / Fail / Not applicable / Unable to verify | Evidence and affected component | Recommended fix | Verification method |
+|---|---|---|---|---|
+
+Include separate sections for:
+
+1. Deployment and chunk-load resilience.
+2. Secret management.
+3. Database and RLS.
+4. Authentication and authorization.
+5. Record ownership and IDOR.
+6. Field-level authorization.
+7. Input and query security.
+8. XSS and content handling.
+9. File uploads.
+10. API response exposure.
+11. Security headers and HTTPS.
+12. CORS and WebSockets.
+13. Login and bot protection.
+14. Dependency security.
+15. Consent and tracking.
+16. Data minimization and retention.
+17. Data export and deletion.
+18. Third-party vendors.
+19. Breach response.
+20. Production configuration.
+
+### Audit status rules
+
+PASS: Actual evidence supports the control being implemented correctly.
+
+FAIL: A real vulnerability, missing control, or incorrect configuration has been identified.
+
+NOT APPLICABLE: The control genuinely does not apply.
+
+UNABLE TO VERIFY: The required environment, provider configuration, deployment access, or evidence is unavailable.
+
+Never mark a control as Pass merely because a configuration option exists in a file. Verify that it actually works.
+
+---
+
+# 10. PRIORITIZATION
+
+Rank findings using:
+
+- Critical: Direct risk of account compromise, unauthorized financial data access, exposed secrets, or severe security failure.
+- High: Significant authorization, data exposure, or production reliability issue.
+- Medium: Meaningful security weakness or operational risk.
+- Low: Hardening, maintainability, or limited-impact improvements.
+
+Prioritize fixes that protect:
+1. User accounts.
+2. Financial records.
+3. Workspace isolation.
+4. Authentication credentials.
+5. Private documents.
+6. Production availability.
+7. Personal information.
+
+Fix critical and high-severity issues before cosmetic or low-impact improvements.
+
+---
+
+# 11. NON-NEGOTIABLE RULES
+
+1. Do not rebuild the application.
+2. Do not replace the existing technology stack.
+3. Do not break existing authentication or OTP workflows.
+4. Do not expose secrets.
+5. Do not rely on frontend-only authorization.
+6. Do not trust IDs or roles supplied by the frontend.
+7. Do not expose the Supabase service-role key.
+8. Do not assume a public database key makes the database secure.
+9. Do not leave exposed Git credentials active.
+10. Do not store plaintext passwords or OTPs.
+11. Do not use unsafe SQL query construction.
+12. Do not expose private uploaded files.
+13. Do not claim GDPR compliance without a proper legal assessment.
+14. Do not activate non-essential tracking before required consent.
+15. Do not fabricate successful security tests.
+16. Do not introduce unnecessary third-party services.
+17. Do not delete financial records without evaluating retention requirements.
+18. Do not create an infinite automatic reload loop.
+19. Do not automatically reload repeatedly without a ten-second cooldown.
+20. Do not claim production security without inspecting the actual production configuration.
+
+---
+
+# 12. FINAL DELIVERABLES
+
+At completion, provide:
+
+1. Full deployment-resilience audit.
+2. Full application security audit.
+3. Privacy and data-protection audit.
+4. Prioritized vulnerability report.
+5. List of files created.
+6. List of files modified.
+7. Database and RLS changes.
+8. API security changes.
+9. Deployment configuration changes.
+10. Environment variables required.
+11. Secret rotation instructions if needed.
+12. Git secret-remediation instructions.
+13. Privacy and consent implementation summary.
+14. Data retention and deletion implementation summary.
+15. Dependency scan results.
+16. Security test results.
+17. Chunk-load recovery test results.
+18. Remaining risks and unresolved issues.
+19. Production deployment checklist.
+
+For each security fix, state whether it was:
+- Implemented and tested.
+- Implemented but not fully tested.
+- Requires external configuration.
+- Blocked by unavailable infrastructure.
+- Not implemented, with the reason.
+
+**FINAL OBJECTIVE**
+
+Make AURELIS FINANCIAL resilient to deployment-related failures, resistant to unauthorized access, protective of financial and personal information, and prepared for responsible production deployment.
+
+Security must be enforced by the backend and database, not merely represented through frontend controls.
+
+Privacy must be designed into data collection, storage, processing, and deletion.
+
+Deployment recovery must protect users from blank screens and infinite reload loops.
+
+Do not claim that the application is fully secure or legally compliant without sufficient evidence and independent review.

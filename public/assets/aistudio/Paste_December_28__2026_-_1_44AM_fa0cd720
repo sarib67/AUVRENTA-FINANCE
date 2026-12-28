@@ -1,0 +1,1738 @@
+# MASTER PROMPT — AUVRENTA FINANCIAL: COMPLETE INTELLIGENT AUTOMATION & AUTONOMOUS WORKFLOW TRANSFORMATION
+
+## PROJECT OBJECTIVE
+
+Transform the existing **AUVRENTA FINANCIAL** website into a highly automated, intelligent, interconnected financial management ecosystem.
+
+The objective is to make AUVRENTA capable of automatically handling routine financial management activities, monitoring financial information, synchronizing connected services, processing approved workflows, generating insights, managing reminders, detecting unusual activity, and keeping users informed—with minimal repetitive manual work.
+
+The platform should behave like an intelligent financial operations assistant that continuously works in the background.
+
+**Brand:** AUVRENTA FINANCIAL  
+**Tagline:** Clarity in Finance. Confidence in Every Decision.
+
+**Core vision:** The user should not have to visit every module, repeatedly refresh information, manually calculate routine financial metrics, or remember every financial task. AUVRENTA should proactively perform the work that can safely be automated and request authorization only when necessary.
+
+---
+
+# 1. CRITICAL INSTRUCTIONS — READ BEFORE MODIFYING THE PROJECT
+
+I am providing the complete existing AUVRENTA website source-code ZIP file.
+
+You MUST use the uploaded source code as the primary reference for this project.
+
+### Non-negotiable rules
+
+1. Do not rebuild the website from scratch.
+2. Do not create a separate replacement application.
+3. Do not remove existing functionality.
+4. Do not replace the existing frontend or backend architecture unnecessarily.
+5. Do not redesign existing pages without a functional reason.
+6. Do not replace working integrations with mock implementations.
+7. Do not introduce fake automation or buttons that merely display success messages.
+8. Do not duplicate existing automation engines, services, API endpoints, database tables, or components.
+9. Do not break authentication, registration, email OTP, payments, financial records, workspace management, or existing user sessions.
+10. Preserve existing responsive layouts, themes, navigation, design components, and accessibility.
+11. Reuse existing services and extend them wherever possible.
+12. Every new automation must be connected to a real backend workflow, not just a frontend interface.
+
+### First action: complete codebase audit
+
+Before implementing anything, inspect the complete source code and understand:
+
+- Existing application architecture.
+- Frontend pages, components, hooks, and contexts.
+- Backend API routes and business logic.
+- Database schema, relationships, and existing records.
+- Automation engine and scheduling implementation.
+- Background job queue and retry mechanisms.
+- Existing WebSocket events.
+- Authentication and authorization.
+- Redis-backed OTP infrastructure.
+- Email delivery services.
+- Gmail integration and financial-document synchronization.
+- Payment lifecycle and payment provider configuration.
+- Receivables, invoices, and automatic ledger-posting functionality.
+- Cash-flow analytics and anomaly detection.
+- Investment analytics and AI insights.
+- Treasury and liquidity forecasting.
+- Database backup and recovery services.
+- Notifications and user preferences.
+- Existing tests and security mechanisms.
+- Environment variables and external integrations.
+
+Pay special attention to the existing modules in the source code, including:
+
+- `server/automationsEngine.ts`
+- `server/jobQueue.ts`
+- `server/backups.ts`
+- `server/redisOtpStore.ts`
+- `server/cashflowAnomalies.ts`
+- `server/portfolioInsights.ts`
+- `server/analytics.ts`
+- `server/otpService.ts`
+- `server/paymentLifecycle.ts`
+- `server/routes/paymentsRoutes.ts`
+- `server/routes/api.ts`
+- `src/pages/AutomationsPage.tsx`
+- `src/pages/PaymentsPage.tsx`
+- `src/pages/AnalyticsPage.tsx`
+- `src/pages/TransactionsPage.tsx`
+- `src/pages/AccountsPage.tsx`
+- `src/pages/InvestmentsPage.tsx`
+- `src/pages/SettingsPage.tsx`
+- `src/components/GmailSyncWidget.tsx`
+- `src/components/CashflowForecastChart.tsx`
+- `src/components/ReceivablesInvoicesPanel.tsx`
+- `src/components/TreasuryLiquidityForecastCard.tsx`
+
+These are starting points, not an exhaustive list. Discover the actual implementation and dependencies before deciding what needs to change.
+
+**Important architecture clarification:** The supplied project contains a unified TypeScript/Node.js/Express runtime as well as a separate Python FastAPI backend under `backend/`. Determine which runtime currently serves each feature. Do not assume that both are active or that one can safely replace the other. Preserve the existing working execution paths and avoid creating competing sources of truth.
+
+Produce an internal implementation plan based on the audit, then proceed with the implementation.
+
+---
+
+# 2. THE CENTRAL AUTOMATION ENGINE
+
+Create or extend a unified **AUVRENTA AUTOMATION ENGINE**.
+
+It should coordinate existing modules instead of creating isolated automation systems.
+
+The engine should be responsible for:
+
+- Detecting scheduled tasks.
+- Detecting relevant financial events.
+- Evaluating automation conditions.
+- Executing permitted actions.
+- Scheduling future actions.
+- Processing background jobs.
+- Retrying temporary failures safely.
+- Preventing duplicate execution.
+- Recording execution history.
+- Sending notifications.
+- Requesting approvals when necessary.
+- Updating connected modules.
+- Monitoring failures and system health.
+
+### Automation architecture
+
+Implement a reliable event-driven and scheduled automation architecture.
+
+Use the existing automation engine, job queue, database, and WebSocket infrastructure wherever possible.
+
+The architecture should support:
+
+**A. Event-driven automation**
+
+Execute workflows when events occur, such as:
+
+- A new transaction is recorded.
+- An account balance changes.
+- A payment status changes.
+- An invoice is created.
+- An invoice becomes overdue.
+- A client makes a payment.
+- A financial document is synchronized.
+- An investment value changes.
+- An anomaly is detected.
+- A scheduled payment approaches its execution date.
+- A new security event occurs.
+
+**B. Time-driven automation**
+
+Execute tasks according to configured schedules:
+
+- Hourly.
+- Daily.
+- Weekly.
+- Monthly.
+- Quarterly.
+- Custom schedules.
+- Specific dates.
+- User-defined intervals.
+
+**C. Condition-driven automation**
+
+Execute tasks only when defined conditions are satisfied.
+
+Examples:
+
+- Notify the user when an account balance falls below a threshold.
+- Generate a report when monthly revenue exceeds a target.
+- Flag unusually large transactions.
+- Remind users when invoices remain unpaid.
+- Notify users when budget utilization exceeds a configured percentage.
+- Identify unusual investment portfolio movements.
+
+### Reliability requirements
+
+Implement:
+
+- Persistent scheduled-task records.
+- Idempotency keys.
+- Duplicate-execution protection.
+- Retry with exponential backoff.
+- Configurable retry limits.
+- Job execution timeouts.
+- Dead-letter handling for permanently failed jobs.
+- Job cancellation where appropriate.
+- Execution locks where multiple workers may compete.
+- Recovery of overdue jobs after application restart.
+- Execution logs and timestamps.
+- Clear failure reasons.
+- Safe handling of partial failures.
+
+Do not rely solely on in-memory timers or an in-process queue for critical scheduled financial tasks. Persist schedules and execution state so tasks survive application restarts.
+
+A job must not silently disappear because the server restarts.
+
+---
+
+# 3. AUTOMATE THE ENTIRE FINANCIAL DASHBOARD
+
+The Dashboard should become a continuously updated financial command centre.
+
+### Automatic dashboard updates
+
+Automatically calculate and update:
+
+- Total balance.
+- Total assets.
+- Total liabilities, where supported.
+- Revenue.
+- Expenses.
+- Net cash flow.
+- Profit and loss.
+- Account distribution.
+- Monthly financial performance.
+- Budget utilization.
+- Investment performance.
+- Receivables.
+- Payables, where supported.
+- Upcoming payments.
+- Overdue invoices.
+- Financial health indicators.
+- Recent financial activity.
+
+Whenever an underlying financial record changes, invalidate affected calculations and update the relevant dashboard information.
+
+Do not require the user to refresh the page manually.
+
+### Intelligent dashboard summaries
+
+Generate useful summaries such as:
+
+- What changed since the last login?
+- Which accounts experienced significant changes?
+- Which expenses increased?
+- Which invoices require attention?
+- What payments are approaching?
+- Are there unusual financial activities?
+- What financial tasks remain incomplete?
+
+Use real user data and clearly distinguish:
+
+- Live connected data.
+- User-entered data.
+- Imported data.
+- Demonstration data.
+- Estimated or forecasted data.
+
+Never present estimated values as confirmed financial records.
+
+---
+
+# 4. AUTOMATED ACCOUNT MANAGEMENT
+
+Enhance the existing Accounts module.
+
+### Automate:
+
+1. Account balance recalculation after valid ledger changes.
+2. Account activity synchronization.
+3. Account health monitoring.
+4. Low-balance alerts.
+5. Unusual balance-change detection.
+6. Account activity summaries.
+7. Monthly account statements where data permits.
+8. Account reconciliation assistance.
+9. Duplicate transaction detection.
+10. Account-specific financial reports.
+
+### Intelligent rules
+
+Examples:
+
+- When a balance drops below a user-defined threshold, send an alert.
+- When a balance changes unexpectedly, flag the activity.
+- When a transaction is posted, refresh the account's relevant analytics.
+- When an account is frozen or closed, prevent prohibited downstream operations.
+
+Do not automatically change account status or alter financial records without the required authorization.
+
+---
+
+# 5. AUTOMATED TRANSACTION MANAGEMENT
+
+Enhance the existing Transactions module.
+
+### Automatic transaction workflows
+
+- Categorize transactions using deterministic rules and AI-assisted suggestions.
+- Identify potential duplicate transactions.
+- Detect unusual spending.
+- Identify recurring transaction patterns.
+- Generate transaction summaries.
+- Update account balances through the existing authoritative ledger workflow.
+- Refresh financial analytics.
+- Detect suspicious changes.
+- Identify transactions requiring review.
+- Generate periodic transaction reports.
+
+### Smart categorization
+
+Use the following hierarchy:
+
+1. Existing user-defined categorization rules.
+2. Known merchant and transaction mappings.
+3. Historical user-approved categorization patterns.
+4. AI-assisted categorization when configured.
+
+AI suggestions must not silently override previously confirmed user decisions.
+
+Provide confidence scores and a review option for uncertain classifications.
+
+### Transaction safety
+
+- Preserve transaction history.
+- Do not silently rewrite historical financial records.
+- Use exact monetary representations.
+- Prevent duplicate posting.
+- Maintain an audit trail.
+- Respect account ownership and workspace permissions.
+
+---
+
+# 6. INTELLIGENT AUTOMATED PAYMENT MANAGEMENT
+
+Connect the existing Payments module to the automation engine.
+
+Automate payment-related administrative workflows.
+
+### Automated payment activities
+
+- Upcoming payment reminders.
+- Scheduled payment reminders.
+- Payment status monitoring.
+- Payment confirmation notifications.
+- Failed payment alerts.
+- Pending payment monitoring.
+- Invoice-payment matching.
+- Payment reconciliation assistance.
+- Recurring payment reminders.
+- Refund status monitoring.
+- Payment reports.
+- Payment analytics updates.
+
+### Scheduled and recurring payments
+
+Allow users to configure:
+
+- Payment date.
+- Frequency.
+- Amount.
+- Beneficiary.
+- Source account.
+- Expiration date.
+- Maximum payment limit.
+- Notification preferences.
+
+Before executing a real payment, verify all required authorization and provider-side conditions.
+
+### CRITICAL FINANCIAL SAFETY
+
+AUVRENTA must never independently initiate, approve, or release real-money transfers merely because an automation rule exists.
+
+Real payment execution must require the appropriate explicit authorization, permissions, provider configuration, and compliance checks.
+
+Implement configurable approval workflows for:
+
+- New beneficiaries.
+- Large payments.
+- Unusual payment activity.
+- Refunds.
+- Payment reversals.
+- Changes to payment instructions.
+- Other high-risk operations.
+
+Use provider-confirmed status and verified webhooks as the source of truth.
+
+A timeout must not automatically be interpreted as a failed payment. Verify the provider's status before retrying.
+
+If the system is operating in demo mode, maintain the existing clear disclosure:
+
+**DEMO MODE — NO REAL MONEY IS MOVED.**
+
+Never pretend a simulated payment is a real transaction.
+
+---
+
+# 7. AUTOMATED INVOICE, RECEIVABLES AND CLIENT MANAGEMENT
+
+Connect the existing Receivables and Invoices functionality with Clients, Transactions, Payments, Notifications, and Analytics.
+
+### Invoice automation
+
+Implement:
+
+- Automatic invoice status monitoring.
+- Upcoming due-date reminders.
+- Overdue invoice detection.
+- Recurring invoice generation when configured.
+- Payment matching.
+- Automatic status updates after verified payment.
+- Customer payment notifications where supported.
+- Invoice activity history.
+- Receivables aging reports.
+- Collection reminders.
+- Monthly receivables summaries.
+
+### Automatic posting
+
+Extend existing automatic-posting rules.
+
+For example:
+
+1. A financial invoice or receipt is detected.
+2. The document is classified.
+3. Relevant fields are extracted.
+4. The system validates the extracted information.
+5. A potential transaction is matched against existing records.
+6. The system checks configured rules.
+7. The transaction is automatically posted only if the rule's authorization conditions are satisfied.
+8. Otherwise, it enters a review queue.
+9. The relevant account and analytics are updated.
+10. The user receives a notification.
+
+Prevent duplicate invoice and transaction posting.
+
+### Client management
+
+Automate:
+
+- Client activity summaries.
+- Outstanding balance monitoring.
+- Payment history updates.
+- Follow-up reminders.
+- Client-specific reports.
+- Invoice status notifications.
+- Customer relationship activity tracking.
+
+Do not send external customer communications without the configured consent and communication rules.
+
+---
+
+# 8. GMAIL AND FINANCIAL DOCUMENT AUTOMATION
+
+Extend the existing Gmail synchronization integration.
+
+Use the existing Gmail authentication, synchronization context, financial document detection, and auto-post rules.
+
+### Automated email processing
+
+When the user authorizes Gmail access:
+
+- Synchronize financial emails.
+- Detect invoices.
+- Detect receipts.
+- Identify relevant financial documents.
+- Extract available document information.
+- Identify merchants and vendors.
+- Extract amounts and dates.
+- Detect possible payment confirmations.
+- Identify duplicate documents.
+- Classify documents.
+- Link documents to relevant transactions where possible.
+
+### Automatic document processing
+
+Create an intelligent pipeline:
+
+**Email received → Document detection → Classification → Information extraction → Validation → Duplicate checking → Matching → Approval/rule evaluation → Posting or review → Analytics update → Notification.**
+
+### Gmail safety
+
+- Use minimum required OAuth scopes.
+- Respect token expiry and revocation.
+- Do not store unnecessary email contents.
+- Protect OAuth credentials.
+- Respect user permissions.
+- Allow users to disconnect Gmail.
+- Do not send or delete emails without explicit authorization.
+- Do not automatically post uncertain or conflicting financial documents.
+- Maintain a record of processing outcomes.
+
+The system should automatically synchronize according to user-configured preferences without requiring the user to repeatedly press the Sync button.
+
+---
+
+# 9. AUTOMATED FINANCIAL ANALYTICS AND FORECASTING
+
+Extend the existing Analytics module and forecasting services.
+
+### Automatic analytics
+
+Recalculate relevant metrics when underlying financial data changes.
+
+Generate:
+
+- Revenue trends.
+- Expense trends.
+- Profitability analysis.
+- Monthly cash-flow reports.
+- Account distribution.
+- Spending categories.
+- Client revenue analysis.
+- Financial performance comparisons.
+- Investment summaries.
+- Receivables analysis.
+- Budget performance.
+
+### Cash-flow forecasting
+
+Use the existing cash-flow forecasting implementation.
+
+Improve it where necessary to automatically:
+
+- Update forecasts when new transactions arrive.
+- Detect changes in historical spending patterns.
+- Estimate future inflows and outflows.
+- Identify potential liquidity shortages.
+- Compare actual versus projected cash flow.
+- Produce base, optimistic, and stress scenarios when supported by sufficient data.
+
+Clearly identify forecast assumptions and confidence limitations.
+
+### Automated anomaly detection
+
+Extend the existing cash-flow anomaly detection service.
+
+Detect:
+
+- Unusual expense increases.
+- Sudden revenue declines.
+- Negative net cash flow.
+- Unusual spending categories.
+- Unexpected account activity.
+- Significant deviations from historical patterns.
+
+Create an alert with:
+
+- What happened.
+- When it happened.
+- The affected account or category.
+- Estimated financial impact.
+- Why it was flagged.
+- Recommended next steps.
+
+Avoid repeatedly generating identical alerts for the same underlying event.
+
+---
+
+# 10. AUTOMATED INVESTMENT MONITORING
+
+Enhance the existing Investments module and portfolio-insight services.
+
+### Automated investment monitoring
+
+- Monitor available investment data.
+- Refresh market information through configured legitimate data providers.
+- Update portfolio valuation.
+- Calculate gains and losses.
+- Track allocation changes.
+- Monitor concentration.
+- Detect significant portfolio movements.
+- Generate portfolio performance summaries.
+- Identify changes in risk exposure.
+- Produce periodic portfolio reports.
+
+### Intelligent investment insights
+
+Use available portfolio data to generate:
+
+- Portfolio diversification summaries.
+- Risk exposure analysis.
+- Asset allocation summaries.
+- Performance comparisons.
+- Potential concentration warnings.
+- Rebalancing scenarios.
+
+AI-generated suggestions must be informational, not guaranteed outcomes.
+
+**Never automatically buy, sell, rebalance, or transfer investments without explicit user authorization and a supported, properly configured brokerage workflow.**
+
+If real market data is unavailable, clearly identify the information as demonstration or illustrative data.
+
+---
+
+# 11. AUTOMATED BUDGET AND FINANCIAL PLANNING
+
+Connect existing budgeting and financial planning functionality to the automation engine.
+
+### Budget automation
+
+- Monitor budget utilization.
+- Detect spending approaching limits.
+- Generate budget alerts.
+- Update actual spending automatically.
+- Compare planned versus actual expenses.
+- Identify recurring expenses.
+- Identify unusual budget deviations.
+- Generate monthly budget summaries.
+
+### Example rules
+
+- At 70% utilization: send an informational notification.
+- At 85% utilization: send a warning.
+- At 100% utilization: send a critical alert.
+- When spending exceeds a configured threshold: identify the responsible category.
+- At month-end: generate a budget performance report.
+
+Allow users to configure thresholds.
+
+Do not automatically block legitimate financial transactions unless the user has explicitly configured a supported policy and the relevant system permits it.
+
+---
+
+# 12. AUTOMATED TREASURY AND LIQUIDITY MANAGEMENT
+
+Connect the Treasury and liquidity forecasting features to Accounts, Transactions, Payments, Receivables, and Analytics.
+
+Automate:
+
+- Liquidity monitoring.
+- Cash-position calculations.
+- Upcoming inflow monitoring.
+- Upcoming outflow monitoring.
+- Expected cash-balance forecasting.
+- Liquidity shortage warnings.
+- Treasury summaries.
+- Cash-flow scenario updates.
+- Significant liquidity-change alerts.
+
+When a potential liquidity shortage is detected, notify the user and explain the underlying factors.
+
+Do not automatically move funds between accounts.
+
+---
+
+# 13. AUTOMATED AI FINANCIAL ASSISTANT
+
+Enhance the existing AI Assistant and Gemini integration.
+
+The AI Assistant should become the intelligent interaction layer across AUVRENTA.
+
+It should understand the user's authorized financial context and help manage routine operations.
+
+### Capabilities
+
+The user should be able to ask:
+
+- "Give me today's financial summary."
+- "What changed in my accounts today?"
+- "Find unusual transactions."
+- "Which invoices are overdue?"
+- "Prepare my monthly financial report."
+- "Summarize my spending this month."
+- "Show me upcoming payments."
+- "How much liquidity will I have next month?"
+- "Find transactions that may be duplicates."
+- "Explain my investment portfolio."
+- "Which automation rules failed?"
+- "Show all tasks waiting for approval."
+
+### AI action capabilities
+
+Where safe and supported, the AI should be able to:
+
+- Prepare reports.
+- Search financial records.
+- Summarize financial activity.
+- Suggest categorization.
+- Identify potential duplicates.
+- Create draft invoices.
+- Prepare payment requests.
+- Create draft automation rules.
+- Explain alerts.
+- Recommend workflow improvements.
+- Navigate users to the relevant module.
+
+### AI safety
+
+AI must not:
+
+- Invent financial records.
+- Fabricate completed operations.
+- Pretend to access unavailable integrations.
+- Reveal another user's financial data.
+- Override permissions.
+- Execute unauthorized payments.
+- Modify historical financial data without an approved workflow.
+- Present uncertain financial forecasts as guaranteed results.
+
+Use structured tool/function calls for actions. Validate every action on the backend.
+
+The AI must distinguish between:
+
+- Read-only requests.
+- Draft operations.
+- Reversible operations.
+- Irreversible or high-risk operations.
+
+Require explicit confirmation and authorization for sensitive operations.
+
+---
+
+# 14. AUTOMATED NOTIFICATION AND COMMUNICATION CENTRE
+
+Create a unified notification system using the existing notification infrastructure.
+
+### Notification channels
+
+Support available and configured channels such as:
+
+- In-app notifications.
+- Email notifications.
+- Browser notifications, with permission.
+- Real-time WebSocket updates.
+
+Do not assume SMS, WhatsApp, push notification providers, or other external services are available until configured.
+
+### Notification categories
+
+- Account alerts.
+- Transaction alerts.
+- Payment alerts.
+- Invoice reminders.
+- Receivables alerts.
+- Budget alerts.
+- Investment alerts.
+- Cash-flow warnings.
+- Security alerts.
+- Automation results.
+- Failed jobs.
+- Scheduled reports.
+- System health warnings.
+
+### Notification intelligence
+
+Implement:
+
+- User-defined notification preferences.
+- Notification priority.
+- Duplicate suppression.
+- Delivery status tracking.
+- Read/unread status.
+- Notification history.
+- Quiet hours.
+- Retry for temporary delivery failures.
+- Digest notifications.
+
+Do not overwhelm users with repeated notifications.
+
+Provide a daily summary and weekly financial digest when enabled.
+
+---
+
+# 15. AUTOMATED REPORT GENERATION
+
+Create an intelligent reporting workflow.
+
+Generate reports automatically according to user preferences.
+
+### Available report types
+
+- Daily financial summary.
+- Weekly financial summary.
+- Monthly financial report.
+- Quarterly performance report.
+- Annual financial report.
+- Account statements.
+- Transaction summaries.
+- Revenue and expense reports.
+- Cash-flow reports.
+- Budget reports.
+- Investment reports.
+- Receivables reports.
+- Payment reports.
+- Automation execution reports.
+
+### Report delivery
+
+Allow the user to choose:
+
+- Generate and store inside AUVRENTA.
+- Download as PDF.
+- Download as CSV.
+- Send by email when configured.
+- Generate on demand through the AI Assistant.
+
+Every report must reflect the actual data available at its generation time.
+
+---
+
+# 16. AUTOMATED WORKSPACE AND PRODUCTIVITY
+
+Connect Workspace, Tasks, Automations, and the Help Centre.
+
+Automate:
+
+- Task reminders.
+- Due-date notifications.
+- Overdue task detection.
+- Recurring task creation.
+- Financial task generation.
+- Report follow-up tasks.
+- Approval tasks.
+- Failed automation follow-up tasks.
+- Task status synchronization where appropriate.
+
+Examples:
+
+- An overdue invoice creates a follow-up task.
+- A failed scheduled report creates an investigation task.
+- An approval request creates a task for the authorized approver.
+- A detected financial anomaly creates a review task.
+
+Do not create duplicate tasks for the same event.
+
+---
+
+# 17. AUTOMATED SECURITY AND ACCOUNT PROTECTION
+
+Security automation must be a core part of AUVRENTA.
+
+Extend existing authentication, session management, Redis OTP, security event logging, and privacy mechanisms.
+
+### Automate security monitoring
+
+- Suspicious login detection.
+- Repeated failed login detection.
+- Session monitoring.
+- Unusual device activity detection.
+- OTP abuse detection.
+- Suspicious account changes.
+- Sensitive setting-change alerts.
+- Security event logging.
+- Session expiry.
+- Trusted-device management where supported.
+
+### Existing OTP system
+
+Preserve the existing email verification workflow and Redis-backed OTP infrastructure.
+
+Do not weaken:
+
+- OTP expiry.
+- Attempt limits.
+- Resend cooldowns.
+- Rate limits.
+- Single-use verification.
+- Purpose binding.
+- Email ownership validation.
+
+### Security automation rules
+
+- Do not automatically disable accounts based on an unverified anomaly.
+- Do not silently revoke legitimate user access.
+- Require suitable authorization for sensitive account changes.
+- Maintain security audit logs.
+- Protect sensitive information from application logs.
+- Keep API secrets server-side.
+
+---
+
+# 18. AUTOMATED DATABASE BACKUP AND RECOVERY
+
+Extend the existing backup service.
+
+### Automatic backups
+
+Support:
+
+- Scheduled daily backups.
+- Configurable backup frequency.
+- Configurable retention.
+- Backup integrity verification.
+- Backup status monitoring.
+- Failure alerts.
+- Backup history.
+- Recovery procedures.
+
+Ensure backups are stored securely and are not publicly accessible.
+
+### Recovery
+
+Provide a safe restore workflow.
+
+Before restoring:
+
+1. Verify the backup.
+2. Confirm the target database.
+3. Create a pre-restore backup where possible.
+4. Require explicit administrator confirmation.
+5. Record the operation in the audit log.
+6. Verify database integrity afterward.
+
+Never silently overwrite production financial records.
+
+For PostgreSQL deployments, implement a database-appropriate backup strategy rather than assuming the SQLite file-copy mechanism is sufficient.
+
+---
+
+# 19. AUTOMATED SYSTEM HEALTH AND PERFORMANCE MONITORING
+
+Make AUVRENTA continuously monitor its own operational health.
+
+Track:
+
+- API availability.
+- API response times.
+- Background job status.
+- Failed automation runs.
+- Scheduler health.
+- Database connectivity.
+- Redis connectivity.
+- WebSocket connectivity.
+- Email provider availability.
+- Gmail integration status.
+- Payment provider status.
+- External API failures.
+- Application errors.
+- Resource-intensive operations.
+
+### Automatic recovery
+
+Where safe:
+
+- Retry temporary network failures.
+- Reconnect WebSockets.
+- Recover interrupted background jobs.
+- Reinitialize recoverable connections.
+- Clear expired temporary records.
+- Resume eligible scheduled jobs.
+- Notify administrators about persistent failures.
+
+Do not automatically restart or modify critical services in a way that could corrupt active financial operations.
+
+Provide an operational health dashboard in the existing Settings or system-health area.
+
+---
+
+# 20. CROSS-MODULE AUTOMATION — EVERYTHING MUST WORK TOGETHER
+
+This is one of the most important requirements.
+
+Do not automate modules independently without connecting their data and workflows.
+
+Build event-driven connections between the existing modules.
+
+### Example workflow 1: Incoming payment
+
+1. A payment provider confirms a payment or an authorized user records a verified payment.
+2. The payment record is updated.
+3. The invoice is matched.
+4. The invoice status is updated.
+5. The relevant receivable is recalculated.
+6. The appropriate ledger workflow is executed.
+7. The account balance is recalculated.
+8. Analytics are refreshed.
+9. The dashboard updates.
+10. A notification is generated.
+11. The activity is recorded in the audit history.
+
+### Example workflow 2: New Gmail invoice
+
+1. Gmail synchronization detects an invoice.
+2. The document is classified.
+3. Relevant information is extracted.
+4. Duplicate checking runs.
+5. A matching vendor and account are identified.
+6. The applicable auto-posting rule is evaluated.
+7. The document is posted only when its rule and authorization requirements are satisfied.
+8. Otherwise, it enters the review queue.
+9. Analytics are updated after a successful posting.
+10. The user is notified.
+
+### Example workflow 3: Unusual expense
+
+1. A new transaction is recorded.
+2. The anomaly detection service evaluates it.
+3. The transaction is compared against relevant historical patterns.
+4. An alert is generated if appropriate.
+5. The user receives a notification.
+6. A review task is created if configured.
+7. The AI Assistant can explain the anomaly.
+8. The dashboard reflects the updated financial position.
+
+### Example workflow 4: Overdue invoice
+
+1. The scheduler identifies an overdue invoice.
+2. The invoice status is checked against actual payment records.
+3. The receivables aging calculation is updated.
+4. A reminder is generated.
+5. A follow-up task is created if enabled.
+6. The client activity summary is updated.
+7. The user receives a notification.
+
+### Example workflow 5: Monthly reporting
+
+1. The scheduler identifies the configured reporting date.
+2. The reporting period is validated.
+3. Financial records are collected.
+4. Reports are generated.
+5. The output is stored.
+6. The user receives a notification.
+7. Email delivery occurs only if configured and authorized.
+8. The execution result is recorded.
+
+All cross-module operations must use reliable backend services and consistent database transactions where appropriate.
+
+---
+
+# 21. AUTOMATION CONTROL CENTRE
+
+Upgrade the existing Automations page into a comprehensive automation management centre.
+
+The user must be able to understand and control what AUVRENTA is doing automatically.
+
+### Main overview
+
+Display:
+
+- Total automation rules.
+- Active automations.
+- Paused automations.
+- Successful executions.
+- Failed executions.
+- Pending approvals.
+- Scheduled jobs.
+- Next scheduled execution.
+- Recent activity.
+- System automation health.
+
+### Automation categories
+
+Organize rules into:
+
+1. Accounts.
+2. Transactions.
+3. Payments.
+4. Invoices and receivables.
+5. Clients.
+6. Gmail synchronization.
+7. Cash flow.
+8. Budgets.
+9. Investments.
+10. Treasury.
+11. Reports.
+12. Notifications.
+13. Workspace.
+14. Security.
+15. System maintenance.
+
+### Automation management
+
+Users should be able to:
+
+- Enable an automation.
+- Pause an automation.
+- Resume an automation.
+- Edit its conditions.
+- Change its schedule.
+- Configure thresholds.
+- Select notification channels.
+- Set approval requirements.
+- Run an eligible automation manually.
+- View execution history.
+- View failures.
+- Retry eligible failed executions.
+- Delete a rule where permitted.
+
+### Automation detail view
+
+For each automation, display:
+
+- Name.
+- Description.
+- Category.
+- Trigger.
+- Conditions.
+- Actions.
+- Execution schedule.
+- Current status.
+- Last execution.
+- Next execution.
+- Execution history.
+- Failure information.
+- Approval requirements.
+
+### Suggested automation templates
+
+Provide ready-to-configure templates:
+
+- Low Balance Alert.
+- Unusual Transaction Detection.
+- Daily Financial Summary.
+- Weekly Expense Report.
+- Monthly Financial Report.
+- Invoice Due Reminder.
+- Overdue Invoice Follow-up.
+- Gmail Invoice Processing.
+- Budget Threshold Alert.
+- Cash Flow Warning.
+- Investment Movement Alert.
+- Failed Payment Notification.
+- Scheduled Backup.
+- Security Activity Alert.
+
+Templates must create actual backend rules, not decorative examples.
+
+---
+
+# 22. AUTOMATION PERMISSION AND APPROVAL FRAMEWORK
+
+Build a clear permission system for autonomous activities.
+
+Not every task should have the same level of autonomy.
+
+### Level 1 — Fully automatic
+
+These tasks may execute without confirmation when configured:
+
+- Reading authorized financial data.
+- Calculating analytics.
+- Updating derived metrics.
+- Refreshing dashboard information.
+- Generating reports.
+- Detecting anomalies.
+- Synchronizing authorized data.
+- Sending user-configured notifications.
+- Creating reminders.
+- Creating internal review tasks.
+- Executing approved database maintenance.
+
+### Level 2 — Rule-authorized automation
+
+These tasks may execute automatically only when the user has configured a sufficiently specific rule:
+
+- Financial document categorization.
+- Approved invoice posting.
+- Recurring invoice generation.
+- Internal workflow updates.
+- Authorized ledger posting.
+- Client follow-up reminders.
+- Other permitted, reversible workflows.
+
+### Level 3 — Approval required
+
+Require explicit approval for:
+
+- Real-money transfers.
+- New payment beneficiaries.
+- Large or unusual payments.
+- Refunds and reversals.
+- Changes to sensitive payment instructions.
+- External financial commitments.
+- Material financial record adjustments.
+- Irreversible account actions.
+- Database restoration.
+- Sensitive security changes.
+
+### Approval workflow
+
+Implement:
+
+- Pending approval records.
+- Approver identity.
+- Approval permissions.
+- Expiration.
+- Approval history.
+- Rejection reasons.
+- Execution after approval.
+- Duplicate approval prevention.
+- Audit logging.
+
+An approval must be bound to the exact action and its parameters. If those parameters change, the previous approval must no longer authorize the modified action.
+
+Never interpret silence as approval.
+
+---
+
+# 23. PERSISTENCE, DATA CONSISTENCY AND FINANCIAL ACCURACY
+
+The automation engine must be reliable and financially accurate.
+
+### Financial calculations
+
+- Use integer minor units or appropriate Decimal arithmetic.
+- Never rely on JavaScript floating-point calculations for authoritative monetary values.
+- Respect each currency's precision.
+- Preserve the user's currency preferences.
+- Store timestamps consistently.
+- Respect user-configured time zones.
+- Avoid duplicate ledger postings.
+- Use database transactions for related financial changes.
+- Maintain a traceable financial history.
+
+### Data consistency
+
+Whenever a financial operation succeeds, update dependent information through a consistent backend workflow.
+
+If part of a multi-step operation fails:
+
+- Do not report the whole operation as successful.
+- Record the partial state.
+- Retry only safe operations.
+- Use compensation workflows when necessary.
+- Make the issue visible to the user or administrator.
+
+### Multi-user and workspace isolation
+
+Every automation must respect:
+
+- User identity.
+- Workspace identity.
+- Permissions.
+- Data ownership.
+- Tenant isolation.
+
+One user's automation must never access or modify another user's data.
+
+---
+
+# 24. EXTERNAL INTEGRATION FRAMEWORK
+
+Use the integrations already present wherever possible.
+
+Before adding any integration, inspect the existing implementation and available configuration.
+
+Potential integrations include:
+
+- Gmail.
+- Google Maps, where currently used.
+- Gemini AI.
+- Redis.
+- Email delivery provider.
+- Payment provider.
+- Foreign exchange data provider.
+- Market data provider.
+- Other legitimate financial data sources.
+
+### Integration rules
+
+1. Never assume an API is available merely because its name appears in the interface.
+2. Never hardcode credentials.
+3. Never expose secrets in frontend code.
+4. Use environment variables and secure secret management.
+5. Respect API rate limits.
+6. Use timeouts.
+7. Use retries only when safe.
+8. Implement circuit breakers where useful.
+9. Clearly display disconnected integrations.
+10. Provide a way to reconnect or revoke authorization.
+11. Use real provider responses for live operations.
+12. Clearly identify demonstration data.
+
+When an integration is unavailable, the application must fail gracefully and explain what is unavailable.
+
+Do not create fake connected status indicators.
+
+---
+
+# 25. USER EXPERIENCE — AUTOMATION MUST FEEL EFFORTLESS
+
+Preserve the existing AUVRENTA visual identity.
+
+Do not turn the interface into a cluttered enterprise administration panel.
+
+Maintain:
+
+- Premium luxury-minimalist aesthetic.
+- Obsidian and neutral monochromatic foundation.
+- Restrained champagne-gold accents.
+- Existing typography and visual hierarchy.
+- Floating navigation and sidebar.
+- Rounded cards.
+- Refined micro-interactions.
+- Light and dark themes.
+- Responsive desktop and mobile layouts.
+
+### Add clear automation indicators
+
+Users should be able to recognize:
+
+- Automatic.
+- Running.
+- Scheduled.
+- Completed.
+- Paused.
+- Failed.
+- Awaiting approval.
+- Needs attention.
+
+### Automation activity feed
+
+Provide a clear activity feed that explains what AUVRENTA has done.
+
+Example:
+
+- "Your daily financial report has been generated."
+- "A new invoice was detected in your connected Gmail account."
+- "A transaction requires review."
+- "Your cash-flow forecast has been updated."
+- "Your monthly database backup was verified."
+- "A scheduled automation failed and requires attention."
+
+Each activity must reflect a real recorded event.
+
+### User controls
+
+Users must always be able to:
+
+- Pause automation.
+- Resume automation.
+- Disable individual rules.
+- Change schedules.
+- Modify thresholds.
+- Manage connected services.
+- Review activity history.
+- Configure approvals.
+- Control notification preferences.
+
+Provide an emergency pause for non-essential automated workflows. It must not interrupt critical security controls, database integrity operations, or safe handling of already-started financial operations.
+
+---
+
+# 26. SETTINGS — AUTOMATION PREFERENCES
+
+Add or extend an Automation Settings section.
+
+Include:
+
+### General automation settings
+
+- Master automation preference.
+- Default automation behavior.
+- Time zone.
+- Working hours.
+- Quiet hours.
+- Notification preferences.
+- Daily digest.
+- Weekly digest.
+
+### Individual automation settings
+
+- Enable/disable.
+- Execution schedule.
+- Trigger conditions.
+- Thresholds.
+- Approval requirements.
+- Notification preferences.
+
+### Integration settings
+
+- Gmail connection.
+- Email provider status.
+- Redis availability.
+- AI provider availability.
+- Payment provider mode.
+- Market data integration status.
+
+### Privacy settings
+
+- Data synchronization permissions.
+- AI data-processing preferences.
+- Connected account permissions.
+- Data retention preferences.
+- Integration revocation.
+
+All settings must be persisted securely and applied by the backend.
+
+---
+
+# 27. IMPLEMENTATION REQUIREMENTS AND EXISTING TECHNOLOGY
+
+Preserve the actual project architecture discovered in the uploaded source code.
+
+The existing unified application uses:
+
+**Frontend**
+- React 19.
+- Vite.
+- TypeScript.
+- Tailwind CSS v4.
+- React Router.
+- Lucide React.
+- Existing Motion components.
+- Existing charting and mapping integrations.
+
+**Primary full-stack runtime**
+- Node.js.
+- TypeScript.
+- Express.
+- SQLite through the existing database implementation.
+- REST APIs.
+- WebSockets.
+- Existing Redis integration.
+
+**Additional backend**
+- Python 3.11.
+- FastAPI.
+- SQLAlchemy 2.0.
+- Pydantic v2.
+- PyJWT.
+- Argon2.
+- HTTPX.
+- Redis.
+
+The Python backend must be treated as an existing separate backend implementation. Do not migrate working Node.js functionality into it or introduce dual-write behavior unless a deliberate architecture decision is justified.
+
+### Database
+
+Preserve existing SQLite development support and PostgreSQL/Supabase readiness.
+
+Add only necessary database changes.
+
+Use safe, versioned migrations.
+
+### APIs
+
+Use existing REST API conventions.
+
+Add new endpoints only when necessary.
+
+Ensure proper validation, authorization, error handling, and response formats.
+
+### WebSockets
+
+Use the existing WebSocket service for real-time automation status, notifications, and dashboard updates.
+
+Do not create duplicate WebSocket connections or event systems.
+
+### Redis
+
+Reuse Redis for suitable temporary and coordination tasks, including:
+
+- OTP infrastructure.
+- Distributed locks where appropriate.
+- Rate limiting.
+- Temporary job coordination.
+- Cache operations.
+- Short-lived state.
+
+Critical scheduled jobs and execution history must remain persistently recorded in the database or another durable job store.
+
+### Background processing
+
+Extend the existing job queue or introduce a durable worker mechanism only where necessary.
+
+Do not execute long-running jobs inside ordinary HTTP request handlers.
+
+---
+
+# 28. TESTING AND QUALITY ASSURANCE
+
+Do not finish after creating the interface.
+
+Test the actual automation behavior.
+
+### Functional tests
+
+Test:
+
+- Automation creation.
+- Automation editing.
+- Enable and pause.
+- Schedule execution.
+- Event-triggered execution.
+- Condition evaluation.
+- Retry behavior.
+- Duplicate prevention.
+- Job recovery after restart.
+- Failed job handling.
+- Approval workflows.
+- Notification delivery.
+- Cross-module updates.
+- Gmail synchronization.
+- Automatic posting.
+- Report generation.
+- Backup verification.
+
+### Financial integrity tests
+
+Test:
+
+- Monetary precision.
+- Duplicate transaction prevention.
+- Duplicate invoice posting.
+- Ledger consistency.
+- Payment status reconciliation.
+- Partial failures.
+- Idempotency.
+- Workspace isolation.
+- Authorization boundaries.
+
+### Security tests
+
+Test:
+
+- Unauthorized automation execution.
+- Cross-user data access.
+- Forged approval requests.
+- Duplicate approval submissions.
+- Invalid webhook signatures.
+- Credential exposure.
+- Sensitive information in logs.
+- Unauthorized Gmail access.
+- Payment authorization bypass.
+
+### Performance tests
+
+Ensure automation does not make the main application slow.
+
+- Do not block dashboard rendering.
+- Avoid unnecessary database polling.
+- Avoid duplicate API calls.
+- Batch suitable operations.
+- Use appropriate database indexes.
+- Avoid excessive WebSocket broadcasts.
+- Avoid running heavy AI operations synchronously.
+- Use pagination for execution history.
+- Use appropriate caching for read-only information.
+
+### Regression tests
+
+Verify that existing:
+
+- Login.
+- Registration.
+- Email OTP.
+- Dashboard.
+- Accounts.
+- Transactions.
+- Payments.
+- Investments.
+- Clients.
+- Analytics.
+- Workspace.
+- Automations.
+- Network Map.
+- Gmail integration.
+- AI Assistant.
+- Financial Tools.
+- Help Centre.
+- Settings.
+
+continue to function correctly.
+
+---
+
+# 29. IMPLEMENTATION PHASES
+
+Implement the project in controlled phases.
+
+### PHASE 1 — Codebase audit and architecture mapping
+
+- Inspect the full ZIP.
+- Identify existing automation features.
+- Map existing API and database dependencies.
+- Identify incomplete or disconnected functionality.
+- Identify duplicate services.
+- Identify security and reliability gaps.
+- Prepare the implementation plan.
+
+### PHASE 2 — Unified automation foundation
+
+- Extend the automation engine.
+- Implement persistent schedules.
+- Improve background job reliability.
+- Implement event handling.
+- Add idempotency.
+- Add retry and recovery.
+- Add execution logging.
+
+### PHASE 3 — Core financial automation
+
+- Accounts.
+- Transactions.
+- Payments.
+- Invoices.
+- Receivables.
+- Clients.
+- Budget workflows.
+
+### PHASE 4 — Intelligent financial automation
+
+- Cash-flow forecasting.
+- Anomaly detection.
+- Treasury monitoring.
+- Investment monitoring.
+- AI insights.
+- Smart categorization.
+
+### PHASE 5 — Integrations and communication
+
+- Gmail synchronization.
+- Financial document processing.
+- Notifications.
+- Email delivery.
+- Real-time updates.
+- External data integrations.
+
+### PHASE 6 — Reporting and productivity
+
+- Scheduled reports.
+- Workspace tasks.
+- Follow-up reminders.
+- Daily and weekly summaries.
+
+### PHASE 7 — Security and infrastructure automation
+
+- Security monitoring.
+- Database backups.
+- Recovery.
+- System health.
+- Failed-job monitoring.
+
+### PHASE 8 — Automation Control Centre
+
+- Complete automation dashboard.
+- Rule management.
+- Approval centre.
+- Activity history.
+- Settings.
+- Automation health indicators.
+
+### PHASE 9 — Final testing and optimization
+
+- Run existing tests.
+- Add tests for new behavior.
+- Fix regressions.
+- Verify database consistency.
+- Verify security.
+- Verify background processing.
+- Test application restart recovery.
+- Verify desktop and mobile layouts.
+- Produce an implementation report.
+
+Do not stop after Phase 1 or merely return an implementation plan. Continue through implementation wherever the available environment permits.
+
+If an external credential, provider account, deployment service, or unavailable infrastructure prevents a feature from being activated, implement the safe integration boundary and clearly document the exact setup still required. Never fabricate a successful connection.
+
+---
+
+# 30. FINAL ACCEPTANCE CRITERIA
+
+The project is complete only when the following conditions are met:
+
+1. Existing AUVRENTA functionality remains intact.
+2. Existing automation rules work correctly.
+3. Scheduled tasks persist across application restarts.
+4. Event-driven workflows work.
+5. Background jobs are reliable and observable.
+6. Cross-module financial updates are consistent.
+7. Gmail synchronization works when authorized.
+8. Financial documents are processed safely.
+9. Reports can be generated automatically.
+10. Financial alerts are generated from actual data.
+11. The AI Assistant can access permitted information and perform authorized actions.
+12. Users can manage automation rules.
+13. Sensitive operations require appropriate authorization.
+14. Real payment workflows are never falsely simulated.
+15. Notifications are delivered through configured channels.
+16. System failures are visible and recoverable.
+17. Database backups are verifiable.
+18. User and workspace data remain isolated.
+19. The website remains responsive.
+20. The application remains performant.
+21. Existing tests pass, and new automation tests are added.
+22. No fake functionality or fabricated success states remain.
+
+---
+
+# 31. FINAL DELIVERABLE
+
+After implementation, provide a detailed completion report containing:
+
+**A. Codebase audit**
+- Existing automation features discovered.
+- Existing integrations reused.
+- Existing limitations discovered.
+
+**B. Implementation**
+- Features fully automated.
+- Features partially automated.
+- Features requiring external credentials.
+- Features requiring explicit user approval.
+
+**C. Technical changes**
+- Files modified.
+- New files created.
+- Database migrations.
+- New API endpoints.
+- New background jobs.
+- New automation events.
+- New environment variables.
+
+**D. Testing**
+- Tests executed.
+- Tests passed.
+- Tests failed.
+- Security checks.
+- Financial integrity checks.
+- Performance observations.
+
+**E. Deployment requirements**
+- Required environment variables.
+- Redis configuration.
+- Email provider configuration.
+- Gmail OAuth configuration.
+- Payment provider configuration.
+- Market data provider configuration.
+- Database and scheduler requirements.
+
+**F. Remaining limitations**
+- Clearly identify anything that cannot be activated in the current environment.
+- Explain what external configuration is required.
+- Never claim a feature is operational if it has only been implemented as a placeholder.
+
+---
+
+# THE FINAL VISION
+
+AUVRENTA FINANCIAL should evolve from a financial management website into an intelligent, connected, highly automated financial operations platform.
+
+The user should be able to open the dashboard and immediately understand what is happening, what has been completed automatically, what requires attention, and what is scheduled next.
+
+The platform should continuously:
+
+- Monitor.
+- Analyze.
+- Synchronize.
+- Calculate.
+- Organize.
+- Forecast.
+- Detect.
+- Notify.
+- Report.
+- Coordinate.
+- Recover.
+
+It should reduce repetitive manual work while maintaining complete financial accuracy, transparency, user control, security, and accountability.
+
+**AUTOMATE THE WORK. PRESERVE THE CONTROL.**
+
+**AUVRENTA FINANCIAL — Clarity in Finance. Confidence in Every Decision.**

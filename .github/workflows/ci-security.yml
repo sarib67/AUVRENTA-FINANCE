@@ -1,0 +1,63 @@
+name: Security & CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Build, Rules Lint & Security Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Lint Firestore Security Rules
+        run: npx eslint firestore.rules
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Run security & backend verification tests
+        run: |
+          npx tsx --test \
+            firestore.rules.test.ts \
+            storage.rules.test.ts \
+            server/securityAudit.test.ts \
+            server/configSecurity.test.ts \
+            server/paymentsUpgrade.test.ts \
+            server/paymentSecurityAndCheckout.test.ts \
+            server/portfolioInsights.test.ts
+
+      - name: Dependency audit (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Verify no untracked secret files or built secret leaks
+        run: |
+          set -e
+          if git ls-files | grep -E '(^|/)\.env($|\.)|service-account.*\.json|firebase-adminsdk.*\.json|\.(pem|key|p12|pfx)$' | grep -v '\.env\.example$'; then
+            echo "ERROR: Sensitive env or private key file is tracked in Git."
+            exit 1
+          fi

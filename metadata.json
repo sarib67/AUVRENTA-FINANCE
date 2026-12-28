@@ -1,0 +1,6 @@
+{
+  "name": "Auvrenta",
+  "description": "Clarity in Finance. Confidence in Every Decision. A unified financial workspace — financial management platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

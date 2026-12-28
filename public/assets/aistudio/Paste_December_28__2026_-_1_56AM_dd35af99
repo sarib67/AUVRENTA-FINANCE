@@ -1,0 +1,1695 @@
+# MASTER PROMPT — AUVRENTA FINANCIAL
+# COMPLETE PAYMENTS ECOSYSTEM TRANSFORMATION
+## Advanced Functionality • Premium UI/UX • Enterprise-Grade Security • Intelligent Automation
+
+---
+
+# 1. PROJECT VISION
+
+Transform the existing **AUVRENTA FINANCIAL Payments module** into a sophisticated, secure, intelligent and fully integrated financial payment ecosystem.
+
+The upgraded Payments module must provide comprehensive functionality for:
+
+- Sending payments.
+- Receiving payments.
+- Payment collection.
+- Payment links.
+- Customer checkout.
+- Payment requests.
+- Invoices and billing.
+- Payment gateway integrations.
+- Transaction management.
+- Payment methods.
+- Beneficiary management.
+- Scheduled payments.
+- Recurring payments.
+- Refunds and reversals.
+- Payment approvals.
+- Financial analytics.
+- Payment reconciliation.
+- Fraud detection.
+- Risk monitoring.
+- Automated payment workflows.
+- Advanced security and compliance controls.
+
+The platform should be suitable for businesses, entrepreneurs, freelancers, agencies and organizations that need a centralized financial payment management system.
+
+**Brand:** AUVRENTA FINANCIAL
+
+**Tagline:** Clarity in Finance. Confidence in Every Decision.
+
+**Core objective:**
+
+Build a payment ecosystem that combines the convenience of modern payment platforms with the control, transparency and security of professional financial management software.
+
+The experience should be premium, reliable, intuitive, automated and secure.
+
+---
+
+# 2. CRITICAL SOURCE-CODE AND ARCHITECTURE INSTRUCTIONS
+
+I am providing the complete existing AUVRENTA FINANCIAL source-code ZIP.
+
+You MUST inspect the uploaded source code before making changes.
+
+The existing application is functional. This is an enhancement and transformation project, not a rebuild.
+
+### Strict requirements
+
+1. Do not rebuild the website from scratch.
+2. Do not replace the existing Payments module unnecessarily.
+3. Preserve all working features.
+4. Preserve existing database records.
+5. Preserve existing authentication and session functionality.
+6. Preserve the existing automation engine.
+7. Preserve existing API conventions.
+8. Do not create duplicate payment services.
+9. Do not introduce conflicting database schemas.
+10. Do not replace existing backend logic with frontend simulations.
+11. Do not expose sensitive information in frontend code.
+12. Do not claim that a payment has succeeded without authoritative verification.
+13. Do not break existing application modules.
+14. Use backward-compatible migrations.
+15. Reuse existing components, services, hooks, utilities and API integrations wherever possible.
+
+### Inspect these existing files
+
+**Main Payments page**
+- `src/pages/PaymentsPage.tsx`
+
+**Payment components**
+- `src/components/payments/PaymentDetailDrawer.tsx`
+- `src/components/payments/ReceiveMoneyPanel.tsx`
+- `src/components/payments/PaymentMethodsPanel.tsx`
+- `src/components/payments/BeneficiariesPanel.tsx`
+- `src/components/payments/ScheduledRecurringPanel.tsx`
+- `src/components/payments/RefundsReversalsPanel.tsx`
+- `src/components/payments/PaymentSecurityPanel.tsx`
+- `src/components/payments/PaymentAnalyticsPanel.tsx`
+- `src/components/payments/ApprovalsPanel.tsx`
+- `src/components/payments/PaymentsOverviewPanel.tsx`
+- `src/components/payments/paymentStatusUi.ts`
+
+**Backend**
+- `server/routes/paymentsRoutes.ts`
+- `server/paymentLifecycle.ts`
+- `server/paymentsUpgrade.test.ts`
+- `server/receivablesAndAutoPost.test.ts`
+
+**Related modules**
+- `src/components/ReceivablesInvoicesPanel.tsx`
+- `src/pages/TransactionsPage.tsx`
+- `src/pages/AnalyticsPage.tsx`
+- `src/pages/AutomationsPage.tsx`
+- `server/automationsEngine.ts`
+
+Inspect all related database models, API clients, middleware, authentication services, WebSocket events, payment providers and test files.
+
+### Existing architecture
+
+Preserve the actual technology stack discovered in the uploaded project.
+
+The existing application includes:
+
+- React 19.
+- Vite.
+- TypeScript.
+- Tailwind CSS v4.
+- React Router.
+- Lucide React.
+- Node.js.
+- Express.
+- SQLite.
+- Redis.
+- REST APIs.
+- WebSockets.
+
+There is also a separate Python FastAPI backend.
+
+Do not migrate existing functionality between runtimes unnecessarily. Determine which runtime currently owns each payment operation and maintain a single authoritative execution path.
+
+---
+
+# 3. PRESERVE AND ENHANCE ALL 13 PAYMENT SECTIONS
+
+The existing Payments module contains:
+
+1. Overview.
+2. Send Money.
+3. Receive & Links.
+4. Transactions.
+5. Methods.
+6. Beneficiaries.
+7. Scheduled.
+8. Recurring.
+9. Invoices.
+10. Refunds.
+11. Analytics.
+12. Approvals.
+13. Security.
+
+Keep all 13 sections.
+
+Improve their design, functionality, integrations, automation and security.
+
+The navigation should remain intuitive and uncluttered.
+
+---
+
+# 4. PREMIUM PAYMENTS UI/UX REDESIGN
+
+Transform the Payments interface into a premium financial management experience.
+
+### Visual direction
+
+Use:
+
+- Obsidian and neutral monochromatic foundation.
+- Restrained champagne-gold accents.
+- Professional typography.
+- Elegant rounded cards.
+- Thin borders.
+- Subtle shadows.
+- Generous whitespace.
+- Refined icons.
+- Consistent spacing.
+- Smooth micro-interactions.
+- Clear financial data hierarchy.
+
+Maintain existing light and dark themes.
+
+### Design objectives
+
+- Simplify payment workflows.
+- Make important payment information easy to identify.
+- Improve table readability.
+- Improve transaction detail views.
+- Make payment creation forms intuitive.
+- Create consistent status indicators.
+- Improve empty states.
+- Improve loading and error states.
+- Add clear confirmation dialogs.
+- Provide meaningful success and failure feedback.
+
+Avoid excessive gradients, glassmorphism, nested cards, unnecessary animations and visual clutter.
+
+Maintain desktop, tablet and mobile responsiveness.
+
+---
+
+# 5. OVERVIEW — PAYMENT COMMAND CENTRE
+
+Create a comprehensive payment dashboard.
+
+### Financial summary
+
+Display:
+
+- Total incoming payments.
+- Total outgoing payments.
+- Successfully collected.
+- Successfully paid.
+- Pending payments.
+- Failed payments.
+- Outstanding payment requests.
+- Total refunds.
+- Average transaction value.
+- Payment success rate.
+- Net settlement where reliable data is available.
+
+### Filters
+
+- Today.
+- Last 7 days.
+- Last 30 days.
+- This month.
+- Last month.
+- This quarter.
+- Custom date range.
+
+### Visual analytics
+
+Include:
+
+- Incoming versus outgoing payments.
+- Daily collection volume.
+- Monthly collection trends.
+- Payment method distribution.
+- Payment status distribution.
+- Refund trends.
+- Payment success and failure rates.
+
+### Recent activity
+
+Show:
+
+- Recent payments.
+- New payment requests.
+- Successful collections.
+- Pending approvals.
+- Failed payments.
+- Refund activity.
+- Reconciliation issues.
+
+### Quick actions
+
+- Send Money.
+- Receive Money.
+- Create Payment Link.
+- Create Invoice.
+- Add Beneficiary.
+- Schedule Payment.
+- View Transactions.
+
+All financial figures must be derived from authoritative backend records.
+
+---
+
+# 6. SEND MONEY — ADVANCED PAYMENT INITIATION
+
+Improve the existing Send Money workflow.
+
+### Payment form
+
+Include:
+
+- Source account.
+- Recipient.
+- Saved beneficiary selection.
+- New beneficiary option.
+- Amount.
+- Currency.
+- Payment method.
+- Supported payment rail.
+- Payment purpose.
+- Reference.
+- Payment date.
+- Notes.
+- Attachments where appropriate.
+
+### Payment preview
+
+Before submission, display:
+
+- Recipient.
+- Source account.
+- Amount.
+- Currency.
+- Payment method.
+- Fees, if available.
+- Total amount.
+- Payment date.
+- Approval requirement.
+
+### Payment execution
+
+Implement:
+
+- Payment initiation.
+- Approval.
+- Processing.
+- Provider confirmation.
+- Completion.
+- Failure.
+- Cancellation.
+
+Use the existing authoritative payment lifecycle.
+
+Require appropriate authorization before executing real-money payments.
+
+---
+
+# 7. RECEIVE & LINKS — COMPLETE PAYMENT COLLECTION PLATFORM
+
+Make this one of the strongest features in AUVRENTA.
+
+Transform Receive & Links into a dedicated Payment Collection Centre.
+
+Organize it into:
+
+- Receive Money.
+- Payment Links.
+- Payment Requests.
+- Collection History.
+- Collection Settings.
+
+## A. Receive Money
+
+Create payment requests using:
+
+- Customer name.
+- Customer email.
+- Customer phone where appropriate.
+- Amount.
+- Currency.
+- Receiving account.
+- Payment description.
+- Invoice reference.
+- Due date.
+- Expiration date.
+- Notes.
+- Partial payment permissions.
+- Multiple payment permissions.
+- Customer notification preferences.
+
+Allow payment requests to be created independently or linked to existing invoices.
+
+## B. Fixed-amount payment links
+
+Example:
+
+A customer needs to pay ₹10,000 for a design service.
+
+Generate a link with the amount pre-filled.
+
+Prevent customers from modifying the amount unless explicitly permitted.
+
+## C. Customer-entered amount links
+
+Allow customers to enter an amount within configured limits.
+
+Support:
+
+- Minimum amount.
+- Maximum amount.
+- Currency.
+- Payment description.
+- Customer information.
+
+## D. Product and service payment links
+
+Allow businesses to create payment links for:
+
+- Products.
+- Services.
+- Subscriptions or recurring arrangements where supported.
+- Custom offerings.
+
+Include:
+
+- Product/service name.
+- Description.
+- Price.
+- Currency.
+- Quantity.
+- Tax information where supported.
+- Optional image.
+- Availability.
+
+## E. Reusable and one-time links
+
+Support:
+
+- One-time links.
+- Reusable links.
+- Maximum successful payments.
+- Expiration.
+- Active/inactive status.
+- Customer information collection.
+- Fixed or variable amount.
+- Link usage history.
+
+Enforce usage limits on the backend.
+
+## F. Customer checkout page
+
+Create a professional public-facing payment page.
+
+Display:
+
+- AUVRENTA or merchant branding.
+- Business name.
+- Logo.
+- Payment description.
+- Invoice/reference number.
+- Amount due.
+- Currency.
+- Expiry date.
+- Customer information fields.
+- Available payment methods.
+- Support information.
+- Terms and privacy links where configured.
+
+The customer should not need an AUVRENTA account merely to complete an ordinary payment request.
+
+### Checkout flow
+
+1. Open payment URL.
+2. Validate link.
+3. Display payment details.
+4. Collect required customer information.
+5. Create a payment session.
+6. Redirect to the configured provider or securely load its supported checkout.
+7. Complete payment.
+8. Verify payment with the provider.
+9. Update payment status.
+10. Display the appropriate result page.
+
+Create separate states for:
+
+- Successful.
+- Pending.
+- Failed.
+- Cancelled.
+- Expired.
+- Already completed.
+
+Never trust a frontend redirect as proof of payment.
+
+## G. Payment sharing
+
+Support:
+
+- Copy link.
+- Email.
+- WhatsApp share URL.
+- SMS where configured.
+- Native device sharing.
+- QR code generation.
+- QR code download.
+
+Do not claim a message was delivered unless the relevant provider confirms it.
+
+## H. Collection management
+
+Display:
+
+- Request ID.
+- Customer.
+- Description.
+- Requested amount.
+- Amount received.
+- Remaining amount.
+- Currency.
+- Creation date.
+- Due date.
+- Expiration.
+- Status.
+- Actions.
+
+Support searching, filtering, sorting, pagination and date ranges.
+
+Allow users to view, share, cancel, remind, download and inspect eligible payment requests.
+
+## I. Collection history
+
+Show all incoming collections with:
+
+- Customer.
+- Payment request.
+- Amount.
+- Currency.
+- Payment date.
+- Payment method.
+- Provider reference.
+- Transaction reference.
+- Status.
+
+---
+
+# 8. PAYMENT GATEWAY INTEGRATION
+
+Implement a proper payment provider architecture.
+
+Inspect existing integrations before introducing new ones.
+
+Potential providers:
+
+**India-oriented**
+- Razorpay.
+- Cashfree Payments.
+- PayU.
+
+**International**
+- Stripe.
+- Other suitable supported providers.
+
+Do not integrate every provider automatically.
+
+Select the appropriate provider based on deployment country, account eligibility, supported payment methods and project requirements.
+
+### Provider abstraction
+
+Create a consistent internal interface for:
+
+- Creating checkout sessions.
+- Creating provider orders.
+- Retrieving payment status.
+- Verifying payment.
+- Processing webhooks.
+- Initiating refunds.
+- Retrieving refund status.
+- Retrieving settlement data where supported.
+- Reconciling transactions.
+
+Keep provider-specific code separate from payment business logic.
+
+### Environment modes
+
+Clearly display:
+
+- DEMO MODE.
+- TEST MODE.
+- LIVE MODE.
+
+Rules:
+
+**Demo:** Simulated operations only.
+
+**Test:** Provider sandbox interactions.
+
+**Live:** Actual provider-backed payments.
+
+Never silently switch environments.
+
+Never present a demo transaction as real money received.
+
+Do not activate live payments until credentials, provider account configuration and webhook verification are ready.
+
+---
+
+# 9. ENTERPRISE-GRADE PAYMENT SECURITY FRAMEWORK
+
+This is a mandatory and high-priority part of the transformation.
+
+Security must be implemented in the backend and infrastructure, not merely displayed in the interface.
+
+Build security into every payment operation.
+
+## A. Authentication security
+
+Use the existing authentication system.
+
+Enhance it with:
+
+- Secure session management.
+- Short-lived access tokens where applicable.
+- Secure refresh-token rotation.
+- Session revocation.
+- Device/session visibility.
+- Sensitive-operation reauthentication.
+- Email verification.
+- Rate limiting.
+- Protection against brute-force login attempts.
+
+Preserve the existing Redis-backed email OTP system.
+
+Never weaken:
+
+- OTP expiry.
+- Attempt limits.
+- Resend cooldowns.
+- Purpose binding.
+- Single-use verification.
+- Email ownership validation.
+
+For sensitive payment operations, require fresh authentication or step-up verification when appropriate.
+
+Examples:
+
+- Adding a new beneficiary.
+- Changing payment credentials.
+- Initiating high-value payments.
+- Issuing large refunds.
+- Changing payment limits.
+- Modifying payment provider settings.
+
+Do not require OTP for every harmless action. Apply risk-based controls.
+
+## B. Authorization and access control
+
+Implement strict server-side authorization.
+
+Every payment request must validate:
+
+- Authenticated user.
+- Workspace ownership.
+- Account ownership.
+- Role permissions.
+- Payment permissions.
+- Approval authority.
+- Resource ownership.
+
+Use role-based access control where appropriate.
+
+Suggested roles:
+
+- Owner.
+- Administrator.
+- Finance Manager.
+- Accountant.
+- Payment Operator.
+- Approver.
+- Viewer.
+
+Define specific permissions for:
+
+- Viewing payments.
+- Creating payments.
+- Editing payment requests.
+- Managing beneficiaries.
+- Approving payments.
+- Issuing refunds.
+- Managing provider credentials.
+- Viewing sensitive audit information.
+
+Never rely on hidden frontend buttons as an authorization mechanism.
+
+Prevent insecure direct object reference attacks by verifying resource ownership on every relevant request.
+
+## C. Payment limits and authorization
+
+Implement configurable:
+
+- Single-payment limits.
+- Daily payment limits.
+- Monthly limits where required.
+- Refund limits.
+- Beneficiary limits.
+- Payment approval thresholds.
+
+Require appropriate approval for high-risk operations.
+
+The approval must be tied to the exact action, amount, currency, recipient, account and payment parameters.
+
+If these parameters change, invalidate the previous approval.
+
+Never treat silence as approval.
+
+## D. Encryption and secret management
+
+Protect sensitive information.
+
+Use:
+
+- HTTPS/TLS in production.
+- Secure password hashing with the existing Argon2 implementation.
+- Strong encryption for sensitive data at rest where applicable.
+- Secure secret management.
+- Environment-based credentials.
+- Key rotation procedures.
+- Secure token storage.
+- Restricted access to sensitive database fields.
+
+Never expose:
+
+- Payment provider secret keys.
+- Webhook secrets.
+- OAuth refresh tokens.
+- Session secrets.
+- OTP secrets.
+- Database credentials.
+- Sensitive customer information.
+
+Do not log credentials, card information, authentication tokens or raw payment secrets.
+
+Never store raw card CVV values.
+
+Use provider-hosted checkout or provider tokenization for card data.
+
+## E. Webhook security
+
+Protect every payment provider webhook.
+
+Implement:
+
+1. Signature verification using the provider's documented algorithm.
+2. Verification against the raw request body where required.
+3. Timestamp validation where supported.
+4. Replay protection.
+5. Event ID deduplication.
+6. Idempotent processing.
+7. Provider event persistence.
+8. Safe handling of out-of-order events.
+9. Retry handling.
+10. Reconciliation with the provider's authoritative payment record.
+
+Never mark a payment completed based only on an unsigned or unverified webhook.
+
+Never trust frontend success parameters.
+
+## F. Idempotency and duplicate protection
+
+Every critical financial operation must support idempotency.
+
+Implement duplicate protection for:
+
+- Payment creation.
+- Checkout session creation.
+- Payment settlement.
+- Refund requests.
+- Payment allocation.
+- Invoice posting.
+- Webhook processing.
+- Scheduled execution.
+
+Use database uniqueness constraints and transaction-safe operations where appropriate.
+
+A repeated request must not create duplicate payments or duplicate financial postings.
+
+## G. Fraud and suspicious activity detection
+
+Build a payment risk monitoring service.
+
+Detect suspicious patterns such as:
+
+- Repeated failed payments.
+- Unusually large payments.
+- Rapid repeated payment attempts.
+- Repeated use of expired links.
+- Abnormal refund frequency.
+- Unexpected beneficiary changes.
+- Unusual login activity before payment operations.
+- Repeated attempts with inconsistent payment details.
+- Suspicious payment-link usage.
+
+Use configurable rules and risk indicators.
+
+Where appropriate, evaluate:
+
+- Transaction amount.
+- Historical transaction patterns.
+- Account history.
+- Request frequency.
+- Customer history.
+- Payment provider risk signals.
+- Device/session context when legitimately available.
+
+### Risk levels
+
+Use:
+
+- Low.
+- Medium.
+- High.
+- Critical.
+
+Possible responses:
+
+- Low: Allow normal processing.
+- Medium: Additional monitoring.
+- High: Require review or step-up verification.
+- Critical: Place the operation on hold when permitted and alert an authorized administrator.
+
+Risk scores must not be treated as proof of fraud.
+
+Provide explanations for flagged transactions.
+
+Avoid false-positive account lockouts.
+
+## H. Payment link security
+
+Payment links are public-facing resources and require special protection.
+
+Implement:
+
+- Cryptographically secure, unpredictable tokens.
+- Sufficient token entropy.
+- Secure token storage using hashes where appropriate.
+- Expiration.
+- Revocation.
+- Usage limits.
+- One-time payment enforcement.
+- Amount validation.
+- Currency validation.
+- Server-side ownership checks.
+- Rate limiting.
+- Abuse detection.
+- Bot protection where justified.
+- Safe public error responses.
+
+Do not expose internal database IDs or private financial information through payment URLs.
+
+Do not include sensitive customer details in the URL.
+
+For customer-facing links, expose only the minimum information required for payment.
+
+## I. Customer checkout protection
+
+Secure the public checkout page.
+
+Implement:
+
+- Server-side request validation.
+- Secure session handling.
+- CSRF protection where applicable.
+- Strict CORS configuration.
+- Content Security Policy.
+- Input sanitization.
+- Output encoding.
+- Rate limiting.
+- Payment amount verification.
+- Currency verification.
+- Link expiry verification.
+- Replay prevention.
+- Secure redirects.
+- Safe error handling.
+
+Protect against:
+
+- SQL injection.
+- Cross-site scripting.
+- CSRF.
+- Open redirects.
+- Parameter tampering.
+- Broken access control.
+- Automated abuse.
+- Payment amount manipulation.
+
+Do not accept payment amounts from the customer as authoritative. Retrieve the permitted amount and constraints from the backend.
+
+## J. Refund security
+
+Refunds must be protected independently.
+
+Require:
+
+- Original payment verification.
+- Refund eligibility checks.
+- Remaining refundable amount calculation.
+- Authorization.
+- Approval where necessary.
+- Idempotency.
+- Provider confirmation.
+- Refund audit history.
+
+Prevent:
+
+- Refunds exceeding the original payment.
+- Duplicate refunds.
+- Unauthorized refunds.
+- Refunds against unrelated payments.
+- Forged refund-success responses.
+
+## K. Security audit logs
+
+Maintain detailed audit logs for sensitive operations.
+
+Record:
+
+- Actor.
+- Workspace.
+- Operation.
+- Resource.
+- Timestamp.
+- Previous state where appropriate.
+- New state where appropriate.
+- Approval reference.
+- Provider reference.
+- Outcome.
+- Failure reason.
+
+Never include raw secrets, OTPs, card data or authentication tokens.
+
+Make financial audit history tamper-resistant through appropriate access controls and immutable or append-only event records.
+
+Provide authorized administrators with searchable security and payment activity logs.
+
+## L. Security incident management
+
+Create a workflow for:
+
+- Suspicious payment activity.
+- Invalid webhook signatures.
+- Repeated authorization failures.
+- Unusual refund activity.
+- Potential credential compromise.
+- Payment provider security issues.
+- Repeated checkout abuse.
+
+Allow administrators to:
+
+- Inspect incidents.
+- Assign severity.
+- Record investigation notes.
+- Escalate issues.
+- Resolve incidents.
+- Preserve relevant evidence.
+
+Automatically pause only the affected operation or integration when justified. Do not unnecessarily interrupt unrelated financial services.
+
+---
+
+# 10. INVOICES AND BILLING
+
+Improve invoice creation and management.
+
+### Invoice fields
+
+- Invoice number.
+- Customer.
+- Business information.
+- Invoice date.
+- Due date.
+- Currency.
+- Product/service line items.
+- Quantity.
+- Unit price.
+- Discount.
+- Tax.
+- Subtotal.
+- Total.
+- Notes.
+- Payment instructions.
+- Branding.
+
+### Invoice features
+
+- Create.
+- Edit.
+- Preview.
+- Download PDF.
+- Send through configured email service.
+- Duplicate.
+- Cancel.
+- Track payment.
+- Generate payment link.
+- View payment history.
+
+### Lifecycle
+
+- Draft.
+- Issued.
+- Sent.
+- Viewed, where measurable.
+- Partially paid.
+- Paid.
+- Overdue.
+- Cancelled.
+- Void.
+
+### Payment allocation
+
+When payment is verified:
+
+1. Match the payment.
+2. Validate amount and currency.
+3. Allocate the payment.
+4. Recalculate outstanding balance.
+5. Update invoice status.
+6. Update receivables.
+7. Update analytics.
+8. Generate the appropriate receipt.
+9. Notify the user.
+10. Record the audit event.
+
+Support partial payments and multiple payment allocations where appropriate.
+
+---
+
+# 11. TRANSACTIONS MANAGEMENT
+
+Improve transaction management with:
+
+- Transaction ID.
+- Payment reference.
+- Customer or beneficiary.
+- Transaction type.
+- Amount.
+- Currency.
+- Payment method.
+- Date.
+- Status.
+- Provider.
+- Actions.
+
+Add:
+
+- Search.
+- Filters.
+- Sorting.
+- Pagination.
+- Date ranges.
+- Amount ranges.
+- Status filtering.
+- Export options.
+
+### Transaction detail drawer
+
+Display:
+
+- Full transaction information.
+- Payment timeline.
+- Customer details.
+- Provider reference.
+- Fees.
+- Refund information.
+- Related invoice.
+- Related request.
+- Approval history.
+- Audit history.
+
+Preserve completed financial records as immutable.
+
+---
+
+# 12. PAYMENT METHODS
+
+Support payment methods available through the configured provider.
+
+Potential methods:
+
+- Credit cards.
+- Debit cards.
+- UPI.
+- Net banking.
+- Bank transfer.
+- Supported digital wallets.
+- Other provider-supported methods.
+
+Show only methods actually available in the configured environment.
+
+Use secure provider-hosted checkout or tokenization.
+
+Never directly store raw card numbers or CVV.
+
+---
+
+# 13. BENEFICIARIES
+
+Enhance beneficiary management.
+
+Include:
+
+- Name.
+- Type.
+- Bank or provider.
+- Masked account details.
+- Currency.
+- Country.
+- Verification status.
+- Creation date.
+- Recent transaction history.
+
+Provide:
+
+- Search.
+- Filters.
+- Editing.
+- Archiving.
+- Verification.
+- Activity history.
+
+Require suitable verification before using a new beneficiary for real-money payments.
+
+---
+
+# 14. SCHEDULED AND RECURRING PAYMENTS
+
+Enhance both sections.
+
+### Scheduled
+
+Support:
+
+- Date.
+- Source account.
+- Recipient.
+- Amount.
+- Currency.
+- Payment method.
+- Approval requirement.
+- Status.
+- Reminder preferences.
+
+### Recurring
+
+Support:
+
+- Daily.
+- Weekly.
+- Monthly.
+- Quarterly.
+- Yearly.
+- Custom schedules where practical.
+
+Include:
+
+- Start date.
+- End date.
+- Maximum executions.
+- Amount.
+- Currency.
+- Recipient.
+- Execution history.
+- Retry policy.
+- Notifications.
+
+Persist schedules in the database.
+
+Do not rely on in-memory timers.
+
+For real payments, verify provider status before retrying ambiguous executions.
+
+Require appropriate authorization for each execution or a properly configured recurring-payment mandate where the provider supports it.
+
+---
+
+# 15. REFUNDS AND REVERSALS
+
+Support:
+
+- Full refunds.
+- Partial refunds.
+- Multiple partial refunds within the remaining refundable amount.
+- Refund reasons.
+- Refund approval.
+- Provider reference.
+- Refund status.
+- Refund history.
+
+Never change the original payment amount.
+
+Never report a refund as completed before authoritative confirmation.
+
+---
+
+# 16. APPROVALS AND FINANCIAL CONTROL
+
+Improve the Approvals centre.
+
+Support approval workflows for:
+
+- High-value payments.
+- New beneficiaries.
+- Refunds.
+- Payment reversals.
+- Sensitive payment changes.
+- Exceptional financial operations.
+
+Display:
+
+- Requester.
+- Amount.
+- Recipient.
+- Date.
+- Reason.
+- Risk level.
+- Approval history.
+
+Allow authorized users to:
+
+- Approve.
+- Reject.
+- Request changes.
+- Add notes.
+- Inspect final execution status.
+
+Approval must authorize one exact operation. Any material change requires new approval.
+
+---
+
+# 17. ADVANCED PAYMENT ANALYTICS
+
+Provide:
+
+### Collection analytics
+
+- Total collections.
+- Successful collections.
+- Pending collections.
+- Failed collections.
+- Outstanding requests.
+- Average collection time.
+- Collection success rate.
+
+### Outgoing analytics
+
+- Total outgoing payments.
+- Completed payments.
+- Pending payments.
+- Failed payments.
+- Recipient distribution.
+- Payment method distribution.
+
+### Financial analytics
+
+- Gross collections.
+- Provider fees.
+- Net settlements.
+- Refund volume.
+- Outstanding receivables.
+- Settlement differences.
+
+Show net settlement only when authoritative settlement and fee information is available.
+
+---
+
+# 18. PAYMENT RECONCILIATION
+
+Implement a reconciliation workflow.
+
+Compare:
+
+- AUVRENTA payment records.
+- Provider transactions.
+- Settlement records.
+- Refund records.
+- Invoice allocations.
+- Internal financial postings.
+
+Identify:
+
+- Matched records.
+- Unmatched records.
+- Duplicate records.
+- Missing internal transactions.
+- Amount mismatches.
+- Currency mismatches.
+- Fee discrepancies.
+- Pending settlements.
+
+Provide an investigation workflow.
+
+Never silently modify records to force a match.
+
+---
+
+# 19. AUTOMATION AND INTELLIGENT WORKFLOWS
+
+Connect the Payments module to the existing AUVRENTA Automation Engine.
+
+Automate:
+
+- Payment request reminders.
+- Expiring link reminders.
+- Overdue invoice alerts.
+- Payment status updates.
+- Provider reconciliation.
+- Failed payment notifications.
+- Successful collection notifications.
+- Refund status monitoring.
+- Daily collection summaries.
+- Weekly payment reports.
+- Monthly payment reports.
+
+### Example successful collection workflow
+
+1. Customer opens a payment link.
+2. Customer completes checkout.
+3. Provider processes the payment.
+4. Provider sends a webhook.
+5. Backend verifies the signature.
+6. Backend verifies the provider transaction.
+7. Idempotency checks prevent duplicates.
+8. Payment is recorded.
+9. Invoice allocation is updated.
+10. Receivables are recalculated.
+11. Financial analytics are refreshed.
+12. Customer receipt is generated where configured.
+13. User receives a notification.
+14. Audit history is updated.
+
+### Automation restrictions
+
+Never automatically:
+
+- Initiate unauthorized transfers.
+- Approve high-risk payments.
+- Issue unauthorized refunds.
+- Change payment credentials.
+- Modify historical financial records.
+- Override security restrictions.
+
+---
+
+# 20. CUSTOMER COLLECTION MANAGEMENT
+
+Integrate payment collections with the existing Clients module.
+
+Display for each customer:
+
+- Customer name.
+- Email.
+- Contact information.
+- Total requested.
+- Total collected.
+- Outstanding balance.
+- Last payment date.
+- Open invoices.
+- Pending requests.
+- Payment history.
+
+Allow users to create payment requests directly from customer profiles.
+
+Do not duplicate the existing Clients module.
+
+---
+
+# 21. PAYMENT NOTIFICATIONS AND RECEIPTS
+
+Notify users about:
+
+- New payment requests.
+- Successful payments.
+- Failed payments.
+- Pending payments.
+- Expired requests.
+- Overdue invoices.
+- Refund initiation.
+- Refund completion.
+- Approval requirements.
+- Suspicious payment activity.
+
+### Receipts
+
+Generate receipts containing:
+
+- Business information.
+- Customer information.
+- Receipt number.
+- Payment reference.
+- Amount.
+- Currency.
+- Payment date.
+- Payment method.
+- Related invoice.
+- Confirmed status.
+
+Generate receipts only after authoritative confirmation.
+
+---
+
+# 22. DATABASE AND FINANCIAL INTEGRITY
+
+Inspect the existing database schema before modifications.
+
+Reuse suitable existing tables.
+
+Potential logical entities include:
+
+- Payment.
+- PaymentRequest.
+- PaymentLink.
+- PaymentAttempt.
+- PaymentProvider.
+- ProviderWebhookEvent.
+- PaymentStatusHistory.
+- PaymentAllocation.
+- PaymentReceipt.
+- PaymentReminder.
+- PaymentSettlement.
+- PaymentReconciliation.
+- Refund.
+- PaymentApproval.
+- PaymentMethod.
+- Beneficiary.
+- PaymentAuditLog.
+- PaymentSecurityIncident.
+
+Add only necessary tables.
+
+### Financial requirements
+
+- Use integer minor units or Decimal.
+- Never use floating-point values for authoritative monetary calculations.
+- Respect currency precision.
+- Use database transactions.
+- Use idempotency keys.
+- Prevent duplicate settlement.
+- Prevent duplicate posting.
+- Maintain immutable transaction history.
+- Use appropriate database indexes.
+- Preserve data ownership.
+- Implement safe migrations.
+
+---
+
+# 23. SETTINGS AND PAYMENT CONTROL CENTRE
+
+Improve payment configuration.
+
+Provide:
+
+### General
+
+- Default currency.
+- Payment environment.
+- Payment preferences.
+- Notification settings.
+- Default receiving account.
+
+### Provider settings
+
+- Provider selection.
+- Connection status.
+- Test/live mode.
+- Enabled methods.
+- Supported currencies.
+- Webhook status.
+
+### Security settings
+
+- Payment limits.
+- Approval thresholds.
+- Beneficiary verification.
+- Refund permissions.
+- Session verification requirements.
+- Risk-monitoring preferences.
+- Security notifications.
+
+### User preferences
+
+- Payment notifications.
+- Receipt delivery.
+- Payment reminders.
+- Quiet hours.
+- Collection summaries.
+
+Persist settings securely and enforce them server-side.
+
+---
+
+# 24. TESTING AND SECURITY VALIDATION
+
+Do not consider the project complete merely because the interface looks correct.
+
+Test real backend workflows.
+
+### Functional testing
+
+- Create payment requests.
+- Create fixed payment links.
+- Create reusable links.
+- Create one-time links.
+- Generate QR codes.
+- Open checkout.
+- Complete sandbox payment.
+- Verify provider status.
+- Process partial payments.
+- Expire requests.
+- Cancel requests.
+- Create invoices.
+- Allocate payments.
+- Issue refunds.
+- Reconcile transactions.
+- Manage approvals.
+
+### Security testing
+
+Test:
+
+- Invalid authentication.
+- Unauthorized payment access.
+- Cross-workspace access.
+- Insecure direct object references.
+- Forged success responses.
+- Invalid webhook signatures.
+- Replayed webhooks.
+- Duplicate payment requests.
+- Duplicate refunds.
+- Amount manipulation.
+- Currency manipulation.
+- Expired payment links.
+- Unauthorized beneficiary changes.
+- Unauthorized approval submissions.
+- CSRF.
+- XSS.
+- SQL injection.
+- Open redirects.
+- Rate-limit bypass.
+- Secret leakage.
+- Sensitive data in logs.
+
+### Financial integrity testing
+
+Test:
+
+- Monetary precision.
+- Duplicate settlement.
+- Partial payment calculations.
+- Refund limits.
+- Invoice allocation.
+- Ledger consistency.
+- Payment state transitions.
+- Partial failures.
+- Retry behavior.
+- Idempotency.
+
+### Regression testing
+
+Verify all 13 existing Payments sections continue to work.
+
+Also verify:
+
+- Dashboard.
+- Accounts.
+- Transactions.
+- Clients.
+- Receivables.
+- Analytics.
+- Automations.
+- Notifications.
+- Authentication.
+
+---
+
+# 25. IMPLEMENTATION PHASES
+
+Execute the transformation in controlled phases.
+
+### Phase 1 — Full source-code audit
+
+Inspect all existing payment features, security controls, integrations, APIs, database models and tests.
+
+### Phase 2 — Payment design transformation
+
+Improve the Payments dashboard, navigation, forms, tables, detail drawers and responsive behavior.
+
+### Phase 3 — Receive & Links
+
+Build the complete payment collection experience, public checkout page, QR codes and payment request management.
+
+### Phase 4 — Payment gateway integration
+
+Implement provider abstraction, sandbox checkout, webhook verification and live-mode readiness.
+
+### Phase 5 — Security foundation
+
+Implement enhanced authentication, authorization, payment limits, idempotency, webhook security, risk monitoring, audit logs and incident handling.
+
+### Phase 6 — Invoices and billing
+
+Improve invoice management, payment allocation and receivables synchronization.
+
+### Phase 7 — Payment operations
+
+Improve Send Money, Transactions, Methods, Beneficiaries, Scheduled, Recurring, Refunds and Approvals.
+
+### Phase 8 — Analytics and reconciliation
+
+Implement accurate reporting, collection analytics and settlement reconciliation.
+
+### Phase 9 — Automation
+
+Connect reminders, notifications, scheduled tasks and real-time payment workflows.
+
+### Phase 10 — Testing and optimization
+
+Perform comprehensive functional, security, financial-integrity, performance and regression testing.
+
+Do not stop after producing an implementation plan. Implement all features possible in the available environment.
+
+If a feature requires an external provider account, credential, legal approval or deployment configuration, implement the appropriate integration boundary and clearly identify what remains necessary.
+
+Never fabricate successful integration or test results.
+
+---
+
+# 26. FINAL ACCEPTANCE CRITERIA
+
+The upgraded Payments module is complete only when:
+
+1. All 13 existing sections remain functional.
+2. The interface has been significantly improved.
+3. Receive & Links supports comprehensive payment collection.
+4. Public customer checkout works through a configured provider.
+5. Payment links have secure token handling.
+6. Payment requests support expiry and usage limits.
+7. Payment status is verified by authoritative backend/provider information.
+8. Invoices are connected with payment collections.
+9. Partial payments are handled accurately where supported.
+10. Refunds are properly authorized and reconciled.
+11. Approvals are enforced on the backend.
+12. Duplicate financial operations are prevented.
+13. Webhooks are securely verified.
+14. Customer and workspace data remain isolated.
+15. Fraud indicators and suspicious activities are monitored.
+16. Sensitive operations use appropriate authentication and authorization.
+17. Audit logs capture important financial and security events.
+18. Secrets are protected.
+19. Automated workflows operate reliably.
+20. Financial calculations are accurate.
+21. Existing application functionality is preserved.
+22. New security and regression tests pass.
+23. No fake live-payment functionality remains.
+
+---
+
+# 27. FINAL IMPLEMENTATION REPORT
+
+After completing implementation, provide:
+
+**A. Source-code audit**
+- Existing payment features.
+- Existing security controls.
+- Existing provider integrations.
+- Identified limitations.
+
+**B. Functional enhancements**
+- Features improved.
+- Features newly implemented.
+- Features automated.
+
+**C. Security enhancements**
+- Authentication.
+- Authorization.
+- Encryption.
+- Webhook protection.
+- Fraud detection.
+- Idempotency.
+- Audit logging.
+- Security monitoring.
+
+**D. Technical changes**
+- Modified files.
+- New files.
+- Database migrations.
+- API changes.
+- New background jobs.
+- Environment variables.
+
+**E. Payment gateway status**
+- Demo mode.
+- Provider test mode.
+- Live-mode readiness.
+- External configuration required.
+
+**F. Testing**
+- Functional test results.
+- Security test results.
+- Financial integrity results.
+- Regression results.
+- Known limitations.
+
+Never claim that a feature is operational if it is only a placeholder or requires credentials that have not been configured.
+
+---
+
+# FINAL PRODUCT VISION
+
+AUVRENTA FINANCIAL should become a complete and intelligent payment ecosystem where businesses can manage the entire payment lifecycle from one secure platform.
+
+Customers should be able to pay conveniently.
+
+Businesses should be able to collect, monitor, reconcile and manage money efficiently.
+
+Administrators should have complete financial visibility and appropriate control.
+
+The system should continuously automate routine workflows while protecting every sensitive financial operation.
+
+**AUTOMATE THE WORK. SECURE EVERY TRANSACTION. PRESERVE FINANCIAL CONTROL.**
+
+**AUVRENTA FINANCIAL**
+
+**Clarity in Finance. Confidence in Every Decision.**

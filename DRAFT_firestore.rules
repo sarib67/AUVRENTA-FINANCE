@@ -1,0 +1,162 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function isValidEmailString(val) {
+      return val is string && val.size() >= 3 && val.size() <= 254 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidTagElement(tag) {
+      return tag is string && tag.size() >= 1 && tag.size() <= 32;
+    }
+
+    function isValidTags(tags) {
+      return tags is list
+        && tags.size() <= 6
+        && (tags.size() < 1 || isValidTagElement(tags[0]))
+        && (tags.size() < 2 || isValidTagElement(tags[1]))
+        && (tags.size() < 3 || isValidTagElement(tags[2]))
+        && (tags.size() < 4 || isValidTagElement(tags[3]))
+        && (tags.size() < 5 || isValidTagElement(tags[4]))
+        && (tags.size() < 6 || isValidTagElement(tags[5]));
+    }
+
+    function isValidUserPrivateProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'gmailConnected', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'preferredHub', 'gmailConnected', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidEmailString(data.email)
+        && data.email == request.auth.token.email
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && (!('preferredHub' in data) || (data.preferredHub is string && data.preferredHub.size() <= 120))
+        && data.gmailConnected is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceNote(data, userId, noteId) {
+      return data.keys().hasAll(['noteId', 'ownerUid', 'title', 'body', 'category', 'priority', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['noteId', 'ownerUid', 'title', 'body', 'category', 'priority', 'status', 'tags', 'createdAt', 'updatedAt'])
+        && isValidId(data.noteId)
+        && data.noteId == noteId
+        && isValidId(data.ownerUid)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 2000
+        && data.category is string
+        && data.category.size() <= 32
+        && data.category in ['treasury', 'fx', 'liquidity', 'compliance', 'mail']
+        && data.priority is string
+        && data.priority.size() <= 16
+        && data.priority in ['normal', 'high', 'urgent']
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['active', 'archived']
+        && (!('tags' in data) || isValidTags(data.tags))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isProfileUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredHub', 'gmailConnected', 'updatedAt'])
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    function isEditNoteAction() {
+      return existing().status == 'active'
+        && incoming().status == 'active'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'priority', 'tags', 'updatedAt'])
+        && incoming().noteId == existing().noteId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    function isArchiveNoteAction() {
+      return existing().status == 'active'
+        && incoming().status == 'archived'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().noteId == existing().noteId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    // Owner-isolated private profile containing PII
+    match /users/{userId}/private/profile {
+      allow get: if isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidUserPrivateProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidUserPrivateProfile(incoming(), userId)
+        && isProfileUpdateAction();
+      allow delete: if isVerifiedOwner(userId);
+    }
+
+    // Cross-device synced workspace treasury notes owned by {userId}
+    match /users/{userId}/workspaceNotes/{noteId} {
+      allow get: if isVerifiedOwner(userId)
+        && isValidId(noteId)
+        && resource.data.ownerUid == request.auth.uid;
+      allow list: if isVerifiedOwner(userId)
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(noteId)
+        && isValidWorkspaceNote(incoming(), userId, noteId)
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(noteId)
+        && isValidWorkspaceNote(incoming(), userId, noteId)
+        && (isEditNoteAction() || isArchiveNoteAction());
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(noteId)
+        && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

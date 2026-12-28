@@ -1,0 +1,1604 @@
+# MASTER IMPLEMENTATION PROMPT — AURELIS FINANCIAL PAYMENT SYSTEM UPGRADE
+
+## PROJECT IDENTITY
+
+**Application:** AURELIS FINANCIAL  
+**Tagline:** Clarity in Finance. Confidence in Every Decision.  
+**Task:** Upgrade and enhance the existing Payments module into a comprehensive, secure, scalable, professional financial payment management system.
+
+---
+
+# 1. PRIMARY OBJECTIVE
+
+Upgrade the existing Payments module of AURELIS FINANCIAL into a fully structured financial payment management experience.
+
+The upgraded module should support:
+
+- Sending and receiving payments.
+- Payment tracking and transaction management.
+- Payment methods management.
+- Beneficiary management.
+- Payment requests and payment links.
+- Scheduled and recurring payments.
+- Refunds and payment reversals.
+- Invoices and bill payments.
+- Payment analytics and reporting.
+- Payment security and approvals.
+- Administrative payment monitoring.
+- Future integration with real payment providers.
+
+The final result must feel like a professional financial technology platform rather than a basic payment form or CRUD dashboard.
+
+**IMPORTANT: This is an upgrade to an existing application, NOT a request to create a new application.**
+
+Do not rebuild AURELIS FINANCIAL.
+
+Do not replace the existing application architecture.
+
+Do not remove, overwrite, redesign unnecessarily, or break existing functional modules.
+
+Inspect the existing Payments implementation before making changes.
+
+---
+
+# 2. NON-NEGOTIABLE PROJECT PRESERVATION RULES
+
+The current application already contains functional modules and an established architecture.
+
+Preserve the following:
+
+### Existing frontend stack
+- React 19
+- Vite
+- TypeScript
+- Tailwind CSS v4
+- React Router v7
+- Leaflet 1.9
+- Lucide React
+
+### Existing backend stack
+- Python 3.11
+- FastAPI
+- Uvicorn
+- Pydantic v2
+- PyJWT
+- Argon2
+- HTTPX AsyncClient
+- SQLAlchemy 2.0 typed ORM
+
+### Existing database configuration
+- SQLite for local development: `sqlite:///./app.db`
+- PostgreSQL/Supabase-ready production configuration through `DATABASE_URL`.
+
+### Existing communication architecture
+- REST JSON APIs.
+- WebSockets for real-time updates.
+
+### Existing application features
+Preserve the functionality and integration of:
+
+- Dashboard.
+- Accounts.
+- Transactions.
+- Payments.
+- Investments.
+- Clients.
+- Analytics and reports.
+- Workspace.
+- Automations.
+- AI Assistant.
+- Network Map.
+- Financial Tools.
+- Help Centre.
+- Settings.
+- Authentication and workspace management.
+
+Do not introduce a different frontend framework, backend framework, database ORM, router, or CSS framework.
+
+Do not introduce unnecessary dependencies.
+
+### Implementation strategy
+
+Follow this sequence:
+
+1. Inspect the entire existing Payments module.
+2. Identify existing components, routes, API endpoints, database models, schemas, and services.
+3. Identify features that already work.
+4. Identify missing features and incomplete implementations.
+5. Prepare a targeted implementation plan.
+6. Upgrade existing components wherever possible.
+7. Create new components only when necessary.
+8. Integrate all new functionality with the existing architecture.
+9. Test existing functionality after each major change.
+10. Perform a final integration and regression test.
+
+Never create duplicate components, endpoints, database tables, or business logic when an existing implementation can be extended safely.
+
+---
+
+# 3. PAYMENTS MODULE INFORMATION ARCHITECTURE
+
+Transform the Payments section into a complete financial management workspace.
+
+Create the following navigation structure within the existing Payments area.
+
+## Main navigation
+
+1. Payments Overview
+2. Send Money
+3. Receive Money
+4. Transactions
+5. Payment Methods
+6. Beneficiaries
+7. Scheduled Payments
+8. Recurring Payments
+9. Payment Requests
+10. Invoices
+11. Refunds & Reversals
+12. Payment Analytics
+13. Payment Security
+14. Approvals
+
+Integrate this structure into the existing navigation system without creating unnecessary global navigation changes.
+
+Use nested navigation, tabs, or an appropriate layout based on the existing design.
+
+---
+
+# 4. PAYMENTS OVERVIEW DASHBOARD
+
+Create a polished overview dashboard that provides a complete snapshot of payment activity.
+
+## KPI cards
+
+Display:
+
+- Total Money Sent.
+- Total Money Received.
+- Total Successful Payments.
+- Pending Payments.
+- Failed Payments.
+- Total Refunds.
+- Average Transaction Value.
+- Monthly Payment Volume.
+
+Each KPI should support:
+
+- Current value.
+- Comparison with previous period.
+- Percentage change where meaningful.
+- Appropriate visual indicator.
+- Relevant tooltip or explanatory text.
+
+Use realistic fictional demonstration data only when running in demo mode.
+
+Never display fabricated data as verified real financial information.
+
+## Charts and analytics
+
+Include:
+
+### Payment Volume Chart
+- Daily, weekly, monthly, and yearly filters.
+- Sent versus received payments.
+- Interactive tooltips.
+- Responsive chart rendering.
+
+### Payment Status Distribution
+Show:
+- Successful.
+- Pending.
+- Processing.
+- Failed.
+- Cancelled.
+- Refunded.
+- Reversed.
+
+### Payment Methods Distribution
+Show payment volume by supported method.
+
+### Recent Transactions
+Display:
+- Transaction ID.
+- Recipient or sender.
+- Amount.
+- Payment method.
+- Date.
+- Status.
+- Quick action.
+
+### Upcoming Payments
+Display:
+- Scheduled payment.
+- Beneficiary.
+- Amount.
+- Execution date.
+- Current status.
+
+### Payment Activity Timeline
+Display important payment events in chronological order.
+
+All dashboard information must be derived from the actual application data or explicitly labelled demonstration data.
+
+---
+
+# 5. SEND MONEY
+
+Build a professional Send Money workflow.
+
+## Step 1: Select recipient
+
+Allow users to:
+
+- Select an existing beneficiary.
+- Search beneficiaries.
+- Add a new beneficiary.
+- Enter an eligible recipient identifier when supported by the configured payment provider.
+
+Show relevant recipient information before confirmation.
+
+Never reveal another user's private information.
+
+## Step 2: Enter payment details
+
+Fields:
+
+- Amount.
+- Currency.
+- Payment purpose.
+- Description.
+- Payment method.
+- Optional reference number.
+- Payment date, if scheduling is enabled.
+
+Validation requirements:
+
+- Amount must be greater than zero.
+- Respect currency precision.
+- Reject invalid or unsupported currencies.
+- Apply transaction limits.
+- Validate the recipient.
+- Prevent duplicate submissions.
+- Display validation messages beside the relevant fields.
+
+## Step 3: Review payment
+
+Before execution, display a confirmation screen containing:
+
+- Recipient.
+- Amount.
+- Currency.
+- Fees, if applicable.
+- Total payable amount.
+- Payment method.
+- Payment purpose.
+- Expected processing information.
+
+Require explicit confirmation before initiating a payment.
+
+## Step 4: Authentication and authorization
+
+For real-money payments:
+
+- Require valid authentication.
+- Apply additional verification where required.
+- Enforce user permissions.
+- Apply configured transaction limits.
+- Require approval when applicable.
+
+Never assume that a frontend confirmation means the payment has been authorized.
+
+## Step 5: Payment processing
+
+Display meaningful processing feedback.
+
+After initiation, show:
+
+- Payment reference.
+- Current payment status.
+- Timestamp.
+- Next available action.
+
+Do not mark a payment successful merely because the frontend submitted the request.
+
+---
+
+# 6. RECEIVE MONEY
+
+Create a Receive Money interface.
+
+Include:
+
+- Payment request creation.
+- Recipient payment details.
+- Payment links, where supported.
+- QR code generation where supported.
+- Request amount.
+- Currency.
+- Expiration date.
+- Description.
+- Request status.
+
+Payment request statuses:
+
+- Draft.
+- Active.
+- Partially Paid.
+- Paid.
+- Expired.
+- Cancelled.
+
+Allow users to:
+
+- Create payment requests.
+- Copy payment links.
+- Share payment requests.
+- View payment activity.
+- Cancel eligible requests.
+- Track whether the request has been paid.
+
+Never claim that money has been received until the payment provider or trusted backend verification confirms it.
+
+---
+
+# 7. TRANSACTION MANAGEMENT
+
+Upgrade the existing Transactions area rather than creating a disconnected duplicate.
+
+## Transaction table
+
+Include:
+
+- Transaction ID.
+- Payment reference.
+- Sender.
+- Recipient.
+- Amount.
+- Currency.
+- Transaction type.
+- Payment method.
+- Date and time.
+- Status.
+- Description.
+- Available actions.
+
+## Search and filters
+
+Implement:
+
+- Search by transaction ID.
+- Search by recipient.
+- Search by sender.
+- Search by payment reference.
+- Filter by status.
+- Filter by payment method.
+- Filter by transaction type.
+- Filter by date range.
+- Filter by amount range.
+- Sort by amount.
+- Sort by date.
+- Sort by status.
+
+Support pagination or server-side loading for large datasets.
+
+## Transaction detail page
+
+Every transaction should have a detailed view.
+
+Include:
+
+- Internal transaction ID.
+- External provider reference, if applicable.
+- Sender details.
+- Recipient details.
+- Amount and currency.
+- Payment method.
+- Payment purpose.
+- Fees and taxes, where applicable.
+- Creation timestamp.
+- Last updated timestamp.
+- Current status.
+- Refund information.
+- Reversal information.
+- Provider response reference.
+- Complete status history.
+- Payment receipt.
+- Report a Problem action.
+
+## Transaction status lifecycle
+
+Support the following statuses:
+
+- Initiated.
+- Pending.
+- Processing.
+- Successful.
+- Failed.
+- Cancelled.
+- Partially Refunded.
+- Refunded.
+- Reversed.
+
+The backend must control status transitions.
+
+Important rules:
+
+- A timeout does not automatically mean a payment failed.
+- A pending payment must be verified before retrying.
+- A successful payment must not be silently edited.
+- A failed payment must not be represented as successful.
+- A refund is a separate financial event.
+- A reversal must preserve the original transaction history.
+- Status changes must be recorded in an auditable history.
+
+---
+
+# 8. PAYMENT METHODS MANAGEMENT
+
+Create a dedicated Payment Methods section.
+
+Support payment method types only when the corresponding backend/provider integration exists.
+
+Potential methods include:
+
+- Bank Account.
+- UPI.
+- Debit Card.
+- Credit Card.
+- Supported Wallets.
+- Supported Payment Gateway Methods.
+
+## Features
+
+- Add payment method.
+- View payment methods.
+- Set default payment method.
+- Remove an eligible payment method.
+- Update supported metadata.
+- View verification status.
+- Display last-used information.
+
+Security requirements:
+
+- Never store raw card numbers or CVV values.
+- Use payment-provider tokenization for card storage.
+- Store provider-issued references or tokens securely.
+- Mask sensitive account details.
+- Never return secret tokens to the frontend.
+- Require re-authentication for sensitive operations when appropriate.
+
+Do not display payment methods as usable when they are only visual placeholders.
+
+---
+
+# 9. BENEFICIARY MANAGEMENT
+
+Create a Beneficiaries section.
+
+Features:
+
+- Add beneficiary.
+- Edit eligible beneficiary details.
+- Remove beneficiary.
+- Search beneficiaries.
+- Mark favourite beneficiaries.
+- View payment history.
+- Verify beneficiary details where supported.
+- Set transfer limits where appropriate.
+
+Beneficiary information may include:
+
+- Display name.
+- Beneficiary type.
+- Masked account or payment identifier.
+- Bank or provider name.
+- Verification status.
+- Creation date.
+- Last payment date.
+
+Security:
+
+- Validate beneficiary ownership and eligibility.
+- Apply appropriate verification before activation.
+- Protect personal and financial details.
+- Record all beneficiary modifications.
+- Prevent unauthorized changes.
+
+---
+
+# 10. SCHEDULED PAYMENTS
+
+Allow users to schedule eligible payments.
+
+Features:
+
+- One-time scheduled payment.
+- Future execution date.
+- Payment description.
+- Beneficiary selection.
+- Amount and currency.
+- Scheduled status.
+- Edit or cancel before execution, subject to policy.
+
+Statuses:
+
+- Scheduled.
+- Awaiting Approval.
+- Processing.
+- Completed.
+- Failed.
+- Cancelled.
+
+Backend requirements:
+
+- Use reliable scheduling infrastructure.
+- Ensure a scheduled payment cannot execute twice.
+- Apply idempotency.
+- Revalidate authorization and available funds or payment eligibility at execution time.
+- Record every execution attempt.
+- Handle time zones consistently.
+- Never rely on a frontend timer to execute a financial transaction.
+
+If scheduling infrastructure does not exist, implement the database model and UI with an explicit not-yet-executable status until the backend execution worker is configured.
+
+---
+
+# 11. RECURRING PAYMENTS
+
+Create a recurring payment management interface.
+
+Allow:
+
+- Daily recurrence, if appropriate.
+- Weekly recurrence.
+- Monthly recurrence.
+- Custom intervals where supported.
+- Start date.
+- End date.
+- Maximum number of payments.
+- Next execution date.
+- Pause.
+- Resume.
+- Cancel.
+
+Display:
+
+- Recurring payment name.
+- Recipient.
+- Amount.
+- Frequency.
+- Next execution.
+- Total executions.
+- Completed executions.
+- Remaining executions.
+- Status.
+
+Use backend scheduling and execution controls.
+
+Never execute recurring payments from frontend-only timers.
+
+Require explicit authorization and clear disclosure of the recurrence terms.
+
+---
+
+# 12. REFUNDS AND REVERSALS
+
+Create a dedicated Refunds & Reversals section.
+
+## Refund functionality
+
+Allow eligible users to:
+
+- Request a refund.
+- Select an original transaction.
+- Enter a full or partial refund amount.
+- Enter a refund reason.
+- View refund status.
+- Track provider references.
+- View refund history.
+
+Refund statuses:
+
+- Requested.
+- Pending Approval.
+- Processing.
+- Successful.
+- Failed.
+- Rejected.
+
+## Reversal functionality
+
+Support reversals only where the provider or internal financial architecture permits them.
+
+Important rules:
+
+- Never delete the original transaction.
+- Never overwrite its original amount.
+- Record the refund or reversal as a separate event.
+- Preserve complete audit history.
+- Prevent duplicate refund requests.
+- Enforce the maximum refundable amount.
+- Ensure total refunds cannot exceed the original eligible payment amount.
+- Verify provider confirmation before showing a refund as successful.
+
+---
+
+# 13. PAYMENT REQUESTS AND PAYMENT LINKS
+
+Implement payment request management.
+
+Features:
+
+- Create a payment request.
+- Generate a unique payment reference.
+- Generate a provider-backed payment link when supported.
+- Set expiration.
+- Set payment amount.
+- Add description.
+- Track link status.
+- Cancel eligible links.
+- View payments received through a request.
+
+Statuses:
+
+- Draft.
+- Active.
+- Partially Paid.
+- Paid.
+- Expired.
+- Cancelled.
+
+Payment links must use secure, unpredictable identifiers.
+
+Do not expose internal database IDs as public payment-link credentials.
+
+Never create a fake payment link that appears to process real money.
+
+---
+
+# 14. INVOICES AND BILL PAYMENTS
+
+Create an integrated Invoices section.
+
+Features:
+
+- Create invoice.
+- Add customer details.
+- Add line items.
+- Quantity.
+- Unit price.
+- Tax.
+- Discount.
+- Due date.
+- Notes.
+- Invoice number.
+- Payment status.
+- Downloadable invoice.
+- Payment tracking.
+
+Invoice statuses:
+
+- Draft.
+- Sent.
+- Partially Paid.
+- Paid.
+- Overdue.
+- Cancelled.
+
+Connect invoices to the actual payment records.
+
+Do not mark invoices paid until the corresponding payment has been verified.
+
+For bill payments, integrate only with supported bill-payment providers. Otherwise, display an appropriate demo or unavailable state.
+
+---
+
+# 15. PAYMENT ANALYTICS
+
+Create a Payment Analytics dashboard.
+
+Include:
+
+- Total payment volume.
+- Total incoming payments.
+- Total outgoing payments.
+- Average transaction value.
+- Success rate.
+- Failure rate.
+- Refund rate.
+- Payment method distribution.
+- Monthly trends.
+- Daily trends.
+- Transaction frequency.
+- Top beneficiaries.
+- Most-used payment methods.
+- Failed payment analysis.
+
+Provide filters:
+
+- Date range.
+- Transaction type.
+- Payment method.
+- Status.
+- Currency.
+
+Add export capabilities:
+
+- CSV.
+- PDF.
+
+Exports must respect the user's permissions and active filters.
+
+Never expose unauthorized transaction data through reports.
+
+---
+
+# 16. PAYMENT APPROVALS
+
+Build a Payment Approvals section for workflows that require authorization.
+
+Possible workflow:
+
+1. User creates a payment.
+2. Backend validates the request.
+3. Payment enters Awaiting Approval.
+4. Authorized reviewer receives the request.
+5. Reviewer approves or rejects it.
+6. Backend validates the approval.
+7. Payment proceeds only if all conditions are satisfied.
+
+Include:
+
+- Approval request ID.
+- Initiator.
+- Beneficiary.
+- Amount.
+- Payment purpose.
+- Creation date.
+- Approval status.
+- Reviewer.
+- Review date.
+- Rejection reason.
+
+Support role-based approval permissions.
+
+Prevent users from approving their own payments when separation of duties is required.
+
+Do not assume that a hidden or disabled frontend button is sufficient authorization. Enforce all permissions in the backend.
+
+---
+
+# 17. PAYMENT SECURITY CENTER
+
+Create a dedicated security interface.
+
+Show relevant security information such as:
+
+- Recent payment activity.
+- Recent authentication events.
+- Active payment methods.
+- Recent beneficiary changes.
+- Pending approvals.
+- Payment limit configuration.
+- Security notifications.
+- Suspicious activity alerts, if detection is implemented.
+
+Implement backend-enforced controls:
+
+### Authentication and authorization
+- Require authenticated sessions.
+- Verify workspace ownership.
+- Enforce role-based access control.
+- Apply object-level authorization.
+- Prevent IDOR vulnerabilities.
+- Revalidate sensitive operations server-side.
+
+### Request protection
+- Rate-limit payment operations.
+- Validate all input with Pydantic.
+- Reject unauthorized fields.
+- Use strict schemas.
+- Apply idempotency keys.
+- Prevent duplicate payment execution.
+- Use secure session handling.
+
+### Webhook security
+For payment provider webhooks:
+
+- Verify provider signatures.
+- Validate timestamps where supported.
+- Prevent replay attacks.
+- Store processed event identifiers.
+- Make event processing idempotent.
+- Never trust a client-provided payment status.
+
+### Audit logging
+Record:
+
+- Payment initiation.
+- Payment status changes.
+- Refund requests.
+- Refund processing.
+- Beneficiary creation and modification.
+- Payment method changes.
+- Approval and rejection.
+- Failed authorization attempts.
+- Administrative changes.
+
+Audit logs should be append-only or otherwise protected against unauthorized modification.
+
+Never log passwords, OTPs, CVVs, raw card details, or payment secrets.
+
+---
+
+# 18. FINANCIAL DATA ACCURACY AND LEDGER RULES
+
+This section is critical.
+
+Financial calculations must be accurate, consistent, and auditable.
+
+## Monetary calculations
+
+Never use JavaScript floating-point arithmetic for financial calculations.
+
+Use:
+
+- Integer minor units where the currency supports them.
+- Python Decimal for backend monetary calculations.
+- Explicit currency precision rules.
+- Consistent rounding policies.
+
+For example, store INR amounts in paise where appropriate.
+
+Never calculate the authoritative payment amount only in the frontend.
+
+The backend must calculate and validate:
+
+- Payment amount.
+- Fees.
+- Taxes.
+- Discounts.
+- Refund amounts.
+- Final payable amount.
+
+## Database consistency
+
+Use database transactions for related financial operations.
+
+Prevent:
+
+- Duplicate charges.
+- Duplicate refunds.
+- Race conditions.
+- Concurrent balance corruption.
+- Partial database updates.
+- Unauthorized payment status changes.
+
+Use appropriate database constraints and indexes.
+
+## Double-entry ledger
+
+If AURELIS supports internal balances, wallets, or stored-value accounts, implement a proper double-entry ledger.
+
+Requirements:
+
+- Every financial movement has balanced debit and credit entries.
+- Ledger entries are immutable.
+- Corrections use adjustment or reversal entries.
+- Account balances are derived or maintained consistently from ledger entries.
+- Every ledger movement references the original business transaction.
+- No frontend action directly changes a financial balance.
+
+Do not introduce wallet balances or claim that the platform holds customer funds unless the required financial infrastructure and regulatory arrangements exist.
+
+---
+
+# 19. PAYMENT SYSTEM MODES
+
+Implement a clearly separated payment operating mode.
+
+## Mode A: DEMO / SIMULATED PAYMENTS
+
+This is the default mode unless real payment provider integration is already configured.
+
+Features:
+
+- Fictional demo balances.
+- Simulated transactions.
+- Simulated payment statuses.
+- Simulated refunds.
+- Demo payment history.
+- Clearly labelled test activity.
+
+Every relevant screen must visibly identify simulated transactions.
+
+Use clear labels such as:
+
+"DEMO MODE — NO REAL MONEY IS MOVED."
+
+Never imply that simulated funds are real money.
+
+Do not mix simulated transactions with real provider-confirmed transactions without clear separation.
+
+## Mode B: REAL PAYMENT INTEGRATION
+
+Prepare the architecture for real payments through an authorized payment provider.
+
+Potential providers may include:
+
+- Razorpay.
+- Cashfree Payments.
+- PayU.
+- Stripe, where supported and appropriate.
+- Authorized banking or payment partners.
+
+Do not integrate every provider unnecessarily.
+
+Inspect the existing application and select one appropriate provider only if the required credentials, account configuration, and documentation are available.
+
+For India-oriented payment processing, investigate the relevant provider requirements and applicable RBI rules.
+
+Implement only provider-supported payment flows.
+
+Typical integration architecture:
+
+1. Frontend requests payment initiation.
+2. Backend validates user, amount, currency, and transaction limits.
+3. Backend creates the provider-side payment order or session.
+4. Backend returns safe client-facing payment details.
+5. Frontend completes the provider's supported checkout flow.
+6. Provider sends a signed webhook.
+7. Backend verifies the signature.
+8. Backend processes the event idempotently.
+9. Backend updates the payment record.
+10. Backend reconciles payment status where necessary.
+11. Frontend displays the backend-confirmed status.
+
+Never:
+
+- Expose provider secret keys.
+- Trust frontend success callbacks.
+- Mark payments successful based only on redirects.
+- Store raw card data.
+- Invent provider API responses.
+- Pretend that a payment gateway is connected when it is not.
+
+If credentials or provider configuration are missing, prepare the integration architecture and display an explicit configuration-required state.
+
+Do not invent API keys or credentials.
+
+## Mode C: ADVANCED FINANCIAL INFRASTRUCTURE
+
+Keep the architecture extensible for future capabilities:
+
+- Internal ledger.
+- Wallet infrastructure.
+- Settlement tracking.
+- Multi-currency processing.
+- Business payment accounts.
+- Payment reconciliation.
+- Advanced approval workflows.
+
+Do not implement regulated financial infrastructure merely as a visual simulation.
+
+---
+
+# 20. DATABASE IMPLEMENTATION
+
+Inspect existing SQLAlchemy models first.
+
+Extend existing models instead of duplicating them.
+
+Create or extend entities where required, such as:
+
+- Payment.
+- PaymentAttempt.
+- PaymentStatusHistory.
+- PaymentMethod.
+- Beneficiary.
+- PaymentRequest.
+- ScheduledPayment.
+- RecurringPayment.
+- Refund.
+- PaymentApproval.
+- Invoice.
+- InvoiceItem.
+- PaymentProvider.
+- WebhookEvent.
+- LedgerAccount.
+- LedgerEntry.
+- PaymentAuditLog.
+
+These are logical entities, not instructions to create every table blindly.
+
+Use only the entities needed by the implemented functionality.
+
+Database requirements:
+
+- SQLAlchemy 2.0 typed ORM.
+- Appropriate foreign keys.
+- Unique constraints.
+- Indexes.
+- Safe nullable-field decisions.
+- UTC timestamps.
+- Explicit currency and amount representation.
+- Workspace isolation.
+- User ownership and authorization relationships.
+- Safe migrations.
+
+Do not drop or recreate existing tables.
+
+Do not delete existing payment records.
+
+Use safe, reversible migrations wherever possible.
+
+Preserve existing SQLite development compatibility and PostgreSQL readiness.
+
+---
+
+# 21. BACKEND API ARCHITECTURE
+
+Inspect existing FastAPI routes before adding endpoints.
+
+Reuse and extend the current API architecture.
+
+Possible endpoint structure:
+
+### Payments
+- `GET /api/payments`
+- `GET /api/payments/{payment_id}`
+- `POST /api/payments`
+- `POST /api/payments/{payment_id}/cancel`
+
+### Payment initiation
+- `POST /api/payments/initiate`
+- `POST /api/payments/{payment_id}/confirm`
+
+### Receive money
+- `POST /api/payment-requests`
+- `GET /api/payment-requests`
+- `GET /api/payment-requests/{request_id}`
+- `POST /api/payment-requests/{request_id}/cancel`
+
+### Payment methods
+- `GET /api/payment-methods`
+- `POST /api/payment-methods`
+- `DELETE /api/payment-methods/{method_id}`
+
+### Beneficiaries
+- `GET /api/beneficiaries`
+- `POST /api/beneficiaries`
+- `PATCH /api/beneficiaries/{beneficiary_id}`
+- `DELETE /api/beneficiaries/{beneficiary_id}`
+
+### Refunds
+- `GET /api/refunds`
+- `POST /api/refunds`
+- `GET /api/refunds/{refund_id}`
+
+### Scheduling
+- `GET /api/scheduled-payments`
+- `POST /api/scheduled-payments`
+- `PATCH /api/scheduled-payments/{payment_id}`
+- `POST /api/scheduled-payments/{payment_id}/cancel`
+
+### Recurring payments
+- `GET /api/recurring-payments`
+- `POST /api/recurring-payments`
+- `PATCH /api/recurring-payments/{payment_id}`
+- `POST /api/recurring-payments/{payment_id}/pause`
+- `POST /api/recurring-payments/{payment_id}/resume`
+- `POST /api/recurring-payments/{payment_id}/cancel`
+
+### Invoices
+- `GET /api/invoices`
+- `POST /api/invoices`
+- `GET /api/invoices/{invoice_id}`
+- `PATCH /api/invoices/{invoice_id}`
+- `POST /api/invoices/{invoice_id}/cancel`
+
+### Analytics
+- `GET /api/payments/analytics`
+
+### Approvals
+- `GET /api/payment-approvals`
+- `POST /api/payment-approvals/{approval_id}/approve`
+- `POST /api/payment-approvals/{approval_id}/reject`
+
+### Provider webhooks
+- `POST /api/webhooks/payments/{provider}`
+
+These are suggested routes.
+
+Before implementing them, check for existing equivalent endpoints.
+
+Avoid duplicate routes and inconsistent naming.
+
+Every endpoint must include:
+
+- Authentication.
+- Workspace authorization.
+- Input validation.
+- Correct HTTP status codes.
+- Appropriate error handling.
+- Rate limiting where appropriate.
+- Audit logging for sensitive operations.
+- Safe response schemas.
+
+Never expose internal secrets or unrestricted database models.
+
+---
+
+# 22. REAL-TIME PAYMENT UPDATES
+
+Use the existing WebSocket architecture where appropriate.
+
+Provide updates for:
+
+- Payment status changes.
+- New incoming payments.
+- Refund updates.
+- Approval requests.
+- Scheduled payment execution.
+- Failed payment notifications.
+
+Requirements:
+
+- Authenticate WebSocket connections.
+- Enforce workspace access.
+- Send events only to authorized users.
+- Handle reconnects safely.
+- Prevent duplicate event processing.
+- Avoid excessive updates.
+- Provide REST fallback when disconnected.
+
+The backend remains the authoritative source of payment status.
+
+---
+
+# 23. FRONTEND USER EXPERIENCE
+
+Preserve the existing AURELIS visual identity.
+
+The Payments module should use:
+
+- Existing floating navigation.
+- Existing sidebar.
+- Existing rounded cards.
+- Existing spacing system.
+- Existing typography.
+- Existing light and dark themes.
+- Existing responsive layouts.
+- Existing icon conventions.
+
+Do not create a visually disconnected Payments application.
+
+## Design direction
+
+The visual result should be:
+
+- Premium.
+- Minimalistic.
+- Corporate.
+- Modern.
+- Financially trustworthy.
+- Easy to navigate.
+- Information-dense without feeling crowded.
+
+Use the existing design tokens.
+
+Light theme:
+- Background: #F5F5F3
+- Cards: #FFFFFF
+- Secondary: #E9E9E5
+- Text: #171717
+- Secondary text: #858585
+- Border: #E6E6E3
+- Accent: #171717
+- Success: #269B72
+- Warning: #D7A44A
+- Danger: #D75D5D
+
+Dark theme:
+- Background: #101010
+- Cards: #191919
+- Secondary: #222222
+- Text: #F5F5F5
+- Secondary text: #929292
+- Border: #303030
+- Accent: #FFFFFF
+- Success: #54C99A
+- Warning: #E6BD72
+- Danger: #F07878
+
+Typography:
+- Geist.
+- Inter.
+- Manrope.
+
+Use existing font configuration wherever available.
+
+## Interaction requirements
+
+Implement:
+
+- Skeleton loading states.
+- Optimistic UI updates only where safe.
+- Inline validation.
+- Clear success and error feedback.
+- Confirmation dialogs for sensitive actions.
+- Accessible dropdowns.
+- Keyboard navigation.
+- Responsive modals.
+- Empty states with useful next actions.
+- Tooltips for financial terminology.
+- Clear disabled states with explanations.
+- Preserved scroll position where appropriate.
+- Accessible status indicators that do not depend on color alone.
+
+For financial operations, never optimistically display a final successful payment before backend/provider confirmation.
+
+Use immediate visual feedback for the action being processed, not fabricated financial success.
+
+## Loading states
+
+Use skeleton screens instead of generic spinners wherever appropriate.
+
+Prevent layout shifts.
+
+Load transaction history progressively.
+
+Lazy-load expensive analytics or secondary screens.
+
+Avoid unnecessary full-page rerenders.
+
+---
+
+# 24. RESPONSIVE DESIGN
+
+Ensure the entire Payments module works across:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Desktop:
+- Full payment dashboard.
+- Efficient tables.
+- Side-by-side information panels where appropriate.
+
+Tablet:
+- Responsive card layouts.
+- Simplified navigation.
+- Adaptable tables.
+
+Mobile:
+- Compact payment cards.
+- Touch-friendly controls.
+- Simplified forms.
+- Appropriate bottom-sheet or modal interactions.
+- Readable financial information.
+- No horizontal overflow.
+
+Do not sacrifice transaction details or security information on mobile.
+
+---
+
+# 25. ERROR HANDLING AND PAYMENT RECOVERY
+
+Implement clear handling for:
+
+- Invalid payment information.
+- Insufficient funds or unavailable funding source.
+- Payment provider timeout.
+- Network interruption.
+- Duplicate payment submission.
+- Expired payment session.
+- Rejected authorization.
+- Provider service outage.
+- Webhook verification failure.
+- Refund failure.
+- Scheduled payment failure.
+
+For uncertain payment outcomes:
+
+- Do not automatically retry a potentially successful payment.
+- Check the existing transaction or provider status.
+- Use idempotency keys.
+- Display Pending Verification when appropriate.
+- Explain what the user should do next.
+
+Never tell users to submit the same payment again until duplicate-payment risk has been resolved.
+
+---
+
+# 26. NOTIFICATIONS
+
+Integrate payment notifications with the existing notification architecture.
+
+Support notifications for:
+
+- Payment initiated.
+- Payment successful.
+- Payment failed.
+- Payment pending.
+- Payment received.
+- Refund initiated.
+- Refund completed.
+- Payment request received.
+- Payment request paid.
+- Scheduled payment upcoming.
+- Scheduled payment completed.
+- Approval required.
+- Payment approval rejected.
+
+Notifications should:
+
+- Avoid leaking sensitive financial information.
+- Link to authorized payment details.
+- Be generated from trusted backend events.
+- Avoid duplicate messages.
+
+Email and push notifications should be implemented only where the corresponding delivery infrastructure exists.
+
+---
+
+# 27. TESTING AND QUALITY ASSURANCE
+
+Do not consider the implementation complete simply because the UI renders.
+
+Test the actual workflows.
+
+## Frontend tests
+
+Test:
+
+- Payment form validation.
+- Send money flow.
+- Receive money flow.
+- Transaction filtering.
+- Transaction detail view.
+- Payment method management.
+- Beneficiary management.
+- Refund request interface.
+- Scheduled payment management.
+- Approval interface.
+- Light and dark themes.
+- Responsive layouts.
+- Loading, empty, and error states.
+
+## Backend tests
+
+Test:
+
+- Authentication.
+- Workspace authorization.
+- Payment creation.
+- Duplicate submission protection.
+- Idempotency.
+- Status transitions.
+- Refund limits.
+- Refund duplication protection.
+- Beneficiary permissions.
+- Payment approval permissions.
+- Webhook signature validation.
+- Webhook replay prevention.
+- Database transaction consistency.
+- Currency precision.
+- Concurrent payment attempts.
+
+## Security tests
+
+Test:
+
+- IDOR attempts.
+- Unauthorized payment access.
+- Cross-workspace access.
+- Amount manipulation.
+- Currency manipulation.
+- Recipient manipulation.
+- Payment status tampering.
+- Duplicate webhook events.
+- Invalid provider signatures.
+- Unauthorized refunds.
+- Unauthorized approvals.
+- Sensitive information exposure.
+
+## Regression tests
+
+Verify that existing modules continue working:
+
+- Dashboard.
+- Accounts.
+- Transactions.
+- Investments.
+- Clients.
+- Analytics.
+- Workspace.
+- Automations.
+- AI Assistant.
+- Network Map.
+- Financial Tools.
+- Help Centre.
+- Settings.
+- Authentication.
+
+Do not break existing routes, navigation, authentication, or shared components.
+
+---
+
+# 28. PERFORMANCE REQUIREMENTS
+
+Keep the application responsive.
+
+Optimize:
+
+- Payment dashboard loading.
+- Transaction queries.
+- Pagination.
+- Search and filtering.
+- Chart rendering.
+- Database indexes.
+- API response size.
+- Component rendering.
+- WebSocket subscriptions.
+- Large transaction lists.
+
+Use existing performance infrastructure where available.
+
+Avoid:
+
+- Unnecessary dependencies.
+- Duplicate API requests.
+- Repeated database queries.
+- Full-page refreshes.
+- Unnecessary component remounting.
+- Excessive animations.
+- Unbounded transaction history loading.
+
+Aim for smooth interactions and approximately 60 FPS animations on supported devices.
+
+---
+
+# 29. IMPLEMENTATION PHASES
+
+Execute the upgrade in controlled phases.
+
+### Phase 1 — Existing System Audit
+- Inspect existing Payments UI.
+- Inspect database models.
+- Inspect backend routes.
+- Inspect frontend components.
+- Inspect current transaction logic.
+- Identify reusable infrastructure.
+- Document missing functionality.
+
+Do not modify the application until the audit is complete.
+
+### Phase 2 — Core Payment Infrastructure
+- Improve payment models.
+- Improve schemas.
+- Implement or extend payment services.
+- Implement transaction lifecycle.
+- Add idempotency.
+- Add audit history.
+- Add secure authorization.
+- Preserve existing data.
+
+### Phase 3 — Core Payments UI
+- Payments overview.
+- Send Money.
+- Receive Money.
+- Transactions.
+- Transaction details.
+- Payment Methods.
+- Beneficiaries.
+
+### Phase 4 — Advanced Features
+- Scheduled payments.
+- Recurring payments.
+- Refunds and reversals.
+- Payment requests.
+- Invoices.
+- Approvals.
+
+### Phase 5 — Analytics and Notifications
+- Payment analytics.
+- Export functionality.
+- Real-time status updates.
+- Payment notifications.
+
+### Phase 6 — Security and Integration
+- Payment security center.
+- Provider integration preparation.
+- Webhook handling.
+- Fraud and abuse controls where supported.
+- Reconciliation support.
+
+### Phase 7 — Testing and Optimization
+- Functional tests.
+- Security tests.
+- Responsive tests.
+- Regression tests.
+- Performance checks.
+- Final bug fixes.
+
+Do not implement all phases in one uncontrolled code-generation pass if doing so risks damaging existing functionality.
+
+Complete each phase, validate it, and continue.
+
+---
+
+# 30. FINAL DELIVERABLES
+
+After implementation, provide:
+
+1. Summary of existing Payments functionality discovered.
+2. Summary of features upgraded.
+3. List of newly implemented features.
+4. List of modified frontend files.
+5. List of modified backend files.
+6. Database models and migrations changed.
+7. API endpoints added or modified.
+8. Security controls implemented.
+9. Tests performed.
+10. Test results.
+11. Known limitations.
+12. Provider integration status.
+13. Configuration required before real payments can operate.
+14. Any remaining tasks.
+
+Clearly distinguish:
+
+- Fully implemented.
+- Partially implemented.
+- Demo-only.
+- Requires external configuration.
+- Not implemented.
+- Unable to verify.
+
+Never report an untested feature as fully functional.
+
+---
+
+# 31. ABSOLUTE NON-NEGOTIABLE RULES
+
+1. Do not rebuild AURELIS FINANCIAL.
+2. Do not replace the existing technology stack.
+3. Do not remove existing functional features.
+4. Do not create duplicate modules or APIs unnecessarily.
+5. Do not delete existing user or payment data.
+6. Do not expose secrets or provider credentials.
+7. Do not store raw card numbers or CVVs.
+8. Do not trust frontend payment status.
+9. Do not use floating-point arithmetic for authoritative financial calculations.
+10. Do not allow duplicate payment execution.
+11. Do not silently modify completed transactions.
+12. Do not mark a refund successful without verification.
+13. Do not display simulated payments as real payments.
+14. Do not claim a payment provider is connected unless it actually is.
+15. Do not introduce unnecessary dependencies.
+16. Do not sacrifice security for visual appearance.
+17. Do not sacrifice existing functionality for new features.
+18. Do not leave non-functional buttons or fake interactions.
+19. Do not expose one workspace's financial data to another workspace.
+20. Do not claim regulatory compliance without appropriate evidence and legal review.
+
+---
+
+# FINAL INSTRUCTION
+
+Act as a senior fintech software architect, senior React engineer, FastAPI backend engineer, database architect, payment systems engineer, and application security engineer.
+
+Your responsibility is to transform the existing AURELIS FINANCIAL Payments module into a robust, professional, scalable payment management system.
+
+First inspect the existing project and understand its current implementation.
+
+Then upgrade the existing system incrementally.
+
+Preserve the current application, architecture, database, design language, and working modules.
+
+Prioritize financial correctness, security, reliability, maintainability, and user experience.
+
+**The goal is not to make the Payments module look complete. The goal is to make every implemented payment workflow function correctly, securely, and transparently.**
