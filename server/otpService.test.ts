@@ -30,8 +30,13 @@ import {
 import {
   forceInMemoryChallengeTimersForTest,
   getOtpChallengeRecord,
+  prepareResendAtomic,
+  RedisUnavailableError,
   resetInMemoryOtpStoreForTest,
+  saveOtpChallenge,
   setSimulatedRedisOutage,
+  storePostVerifyPayload,
+  verifyOtpChallengeAtomic,
 } from './redisOtpStore.ts';
 import { apiRouter } from './routes/api.ts';
 
@@ -830,6 +835,182 @@ describe('Email-Bound Redis OTP & Session Security', () => {
       assert.equal(challengeRow, undefined);
     } finally {
       server.close();
+    }
+  });
+
+  test('17. Production mode without REDIS_URL uses durable atomic SQLite otp_challenges store; OTP_REQUIRE_REDIS still fails closed', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevRedisUrl = process.env.REDIS_URL;
+    const prevRequireRedis = process.env.OTP_REQUIRE_REDIS;
+    const email = `sqlite.prod.${testSuffix}@aurelistest.example`;
+    const firstId = `sql_first_${testSuffix}_${Math.random().toString(36).slice(2, 10)}`;
+    const secondId = `sql_second_${testSuffix}_${Math.random().toString(36).slice(2, 10)}`;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      delete process.env.REDIS_URL;
+      delete process.env.OTP_REQUIRE_REDIS;
+
+      const now = Date.now();
+      const firstVerifier = hashOtpCode(firstId, email, 'login', '123456', `reg:${email}`);
+      const firstBackend = await saveOtpChallenge(
+        {
+          challenge_id: firstId,
+          purpose: 'login',
+          email,
+          subject_ref: `reg:${email}`,
+          user_id: null,
+          otp_verifier: firstVerifier,
+          payload: { remember_me: false },
+          created_at_ms: now,
+          expires_at_ms: now + 300_000,
+          max_attempts: 3,
+          resend_count: 0,
+          max_resends: 2,
+          ip_address: '127.0.0.1',
+          status: 'active',
+        },
+        300,
+        60
+      );
+      assert.equal(firstBackend, 'sqlite');
+
+      // Saving a second challenge for the same email/purpose supersedes the first
+      const secondVerifier = hashOtpCode(secondId, email, 'login', '654321', `reg:${email}`);
+      const secondBackend = await saveOtpChallenge(
+        {
+          challenge_id: secondId,
+          purpose: 'login',
+          email,
+          subject_ref: `reg:${email}`,
+          user_id: null,
+          otp_verifier: secondVerifier,
+          payload: { remember_me: true },
+          created_at_ms: now,
+          expires_at_ms: now + 300_000,
+          max_attempts: 3,
+          resend_count: 0,
+          max_resends: 2,
+          ip_address: '127.0.0.1',
+          status: 'active',
+        },
+        300,
+        60
+      );
+      assert.equal(secondBackend, 'sqlite');
+
+      const oldVerify = await verifyOtpChallengeAtomic({
+        challengeId: firstId,
+        expectedPurpose: 'login',
+        expectedEmail: email,
+        computedVerifier: firstVerifier,
+      });
+      assert.equal(oldVerify.ok, false);
+      if (!oldVerify.ok) assert.equal(oldVerify.code, 'invalidated');
+
+      // Cooldown blocks premature resend
+      const cooldownResend = await prepareResendAtomic(secondId, 300, 60);
+      assert.equal(cooldownResend.ok, false);
+      if (!cooldownResend.ok) assert.equal(cooldownResend.code, 'cooldown');
+
+      // Concurrent verification permits exactly one winner
+      const race = await Promise.all(
+        Array.from({ length: 4 }, () =>
+          verifyOtpChallengeAtomic({
+            challengeId: secondId,
+            expectedPurpose: 'login',
+            expectedEmail: email,
+            computedVerifier: secondVerifier,
+          })
+        )
+      );
+      assert.equal(race.filter((r) => r.ok).length, 1);
+      assert.equal(race.filter((r) => !r.ok && r.code === 'already_used').length, 3);
+
+      // Post-verify payload persists atomically in SQLite
+      await storePostVerifyPayload(secondId, { reset_consumed: false }, 600);
+      const afterPatch = await getOtpChallengeRecord(secondId);
+      assert.ok(afterPatch);
+      assert.equal(afterPatch.status, 'consumed');
+      assert.equal(afterPatch.payload.reset_consumed, false);
+
+      // Explicit OTP_REQUIRE_REDIS=true with no REDIS_URL must still fail closed
+      process.env.OTP_REQUIRE_REDIS = 'true';
+      await assert.rejects(() => getOtpChallengeRecord(secondId), RedisUnavailableError);
+    } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevRedisUrl === undefined) delete process.env.REDIS_URL;
+      else process.env.REDIS_URL = prevRedisUrl;
+      if (prevRequireRedis === undefined) delete process.env.OTP_REQUIRE_REDIS;
+      else process.env.OTP_REQUIRE_REDIS = prevRequireRedis;
+    }
+  });
+
+  test('18. Production without email provider fails closed with clear message and auto-detects RESEND_API_KEY', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevProvider = process.env.EMAIL_PROVIDER;
+    const prevApiKey = process.env.EMAIL_API_KEY;
+    const prevProviderKey = process.env.EMAIL_PROVIDER_API_KEY;
+    const prevResendKey = process.env.RESEND_API_KEY;
+    const origFetch = globalThis.fetch;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      delete process.env.REDIS_URL;
+      delete process.env.OTP_REQUIRE_REDIS;
+      delete process.env.EMAIL_PROVIDER;
+      delete process.env.EMAIL_API_KEY;
+      delete process.env.EMAIL_PROVIDER_API_KEY;
+      delete process.env.RESEND_API_KEY;
+
+      const email = `unconf.prod.${testSuffix}@aurelistest.example`;
+      const unconfigured = await issueOtpChallenge({
+        email,
+        recipientName: 'Prod User',
+        purpose: 'register_workspace',
+      });
+      assert.equal(unconfigured.ok, false);
+      if (!unconfigured.ok) {
+        assert.equal(unconfigured.status, 503);
+        assert.equal(unconfigured.code, 'email_delivery_failed');
+        assert.match(unconfigured.detail, /not configured on this server/i);
+        assert.doesNotMatch(unconfigured.detail, /EMAIL_API_KEY|REDIS_URL/);
+      }
+
+      // Setting RESEND_API_KEY alone auto-selects Resend provider
+      let capturedUrl = '';
+      process.env.RESEND_API_KEY = 're_test_autodetect_key_123456';
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        capturedUrl = String(input);
+        return new Response(JSON.stringify({ id: 'email_123' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }) as typeof fetch;
+
+      const sent = await issueOtpChallenge({
+        email,
+        recipientName: 'Prod User',
+        purpose: 'register_workspace',
+      });
+      assert.equal(sent.ok, true);
+      assert.equal(capturedUrl, 'https://api.resend.com/emails');
+      if (sent.ok) {
+        assert.equal(sent.challenge.delivery_channel, 'resend');
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevProvider === undefined) delete process.env.EMAIL_PROVIDER;
+      else process.env.EMAIL_PROVIDER = prevProvider;
+      if (prevApiKey === undefined) delete process.env.EMAIL_API_KEY;
+      else process.env.EMAIL_API_KEY = prevApiKey;
+      if (prevProviderKey === undefined) delete process.env.EMAIL_PROVIDER_API_KEY;
+      else process.env.EMAIL_PROVIDER_API_KEY = prevProviderKey;
+      if (prevResendKey === undefined) delete process.env.RESEND_API_KEY;
+      else process.env.RESEND_API_KEY = prevResendKey;
     }
   });
 });

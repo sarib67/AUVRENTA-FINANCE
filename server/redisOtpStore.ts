@@ -1,4 +1,5 @@
 import Redis from 'ioredis';
+import { db } from './db.ts';
 import type { OtpEmailPurpose } from './email.ts';
 
 export class RedisUnavailableError extends Error {
@@ -363,6 +364,328 @@ class EphemeralAtomicStore {
   }
 }
 
+interface SqliteOtpEnvelope {
+  subject_ref: string;
+  resend_count: number;
+  max_resends: number;
+  created_at_ms: number;
+  expires_at_ms: number;
+  status: 'active' | 'consumed' | 'locked' | 'superseded';
+  payload: Record<string, unknown>;
+}
+
+interface SqliteOtpRow {
+  challenge_token: string;
+  user_id: number | null;
+  email: string;
+  purpose: OtpEmailPurpose;
+  otp_hash: string;
+  payload_json: string;
+  attempt_count: number;
+  max_attempts: number;
+  expires_at: string;
+  resend_available_at: string;
+  verified_at: string | null;
+  invalidated_at: string | null;
+  ip_address: string;
+}
+
+function runSqliteImmediate<T>(fn: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // ignore rollback failure
+    }
+    throw err;
+  }
+}
+
+function parseSqliteEnvelope(raw: string): SqliteOtpEnvelope | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<SqliteOtpEnvelope>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const status =
+      parsed.status === 'consumed' || parsed.status === 'locked' || parsed.status === 'superseded'
+        ? parsed.status
+        : 'active';
+    return {
+      subject_ref: typeof parsed.subject_ref === 'string' ? parsed.subject_ref : '',
+      resend_count: Number(parsed.resend_count || 0),
+      max_resends: Number(parsed.max_resends || 5),
+      created_at_ms: Number(parsed.created_at_ms || 0),
+      expires_at_ms: Number(parsed.expires_at_ms || 0),
+      status,
+      payload:
+        parsed.payload && typeof parsed.payload === 'object' && !Array.isArray(parsed.payload)
+          ? (parsed.payload as Record<string, unknown>)
+          : {},
+    };
+  } catch {
+    return null;
+  }
+}
+
+function rowToStoredChallenge(row: SqliteOtpRow): StoredOtpChallenge | null {
+  const env = parseSqliteEnvelope(row.payload_json);
+  if (!env) return null;
+  const fallbackExpiresMs = Date.parse(row.expires_at) || 0;
+  let status = env.status;
+  if (row.verified_at && status === 'active') status = 'consumed';
+  if (row.invalidated_at && status === 'active') status = 'superseded';
+  return {
+    challenge_id: row.challenge_token,
+    purpose: row.purpose,
+    email: row.email,
+    subject_ref: env.subject_ref,
+    user_id: row.user_id,
+    otp_verifier: row.otp_hash,
+    payload: { ...env.payload },
+    created_at_ms: env.created_at_ms || fallbackExpiresMs,
+    expires_at_ms: env.expires_at_ms || fallbackExpiresMs,
+    max_attempts: row.max_attempts,
+    resend_count: env.resend_count,
+    max_resends: env.max_resends,
+    ip_address: row.ip_address,
+    status,
+  };
+}
+
+/**
+ * Durable single-instance transactional OTP store backed by the existing SQLite `otp_challenges` table.
+ * Used in production ONLY when REDIS_URL is not configured and OTP_REQUIRE_REDIS is not 'true'.
+ * Mirrors the exact single-use, HMAC verifier, expiry, lockout, resend cooldown, and superseding semantics of Redis.
+ */
+class SqliteAtomicOtpStore {
+  saveChallenge(challenge: StoredOtpChallenge, expirySeconds: number, resendCooldownSeconds: number): void {
+    const nowMs = Date.now();
+    const expiresAtIso = new Date(nowMs + expirySeconds * 1000).toISOString();
+    const resendAvailableIso = new Date(nowMs + resendCooldownSeconds * 1000).toISOString();
+    const supersededExpiresIso = new Date(nowMs + 120_000).toISOString();
+
+    runSqliteImmediate(() => {
+      db.prepare('DELETE FROM otp_challenges WHERE expires_at <= ?').run(new Date(nowMs).toISOString());
+
+      const prevRows = db
+        .prepare(
+          `SELECT challenge_token, payload_json
+           FROM otp_challenges
+           WHERE email = ? AND purpose = ? AND verified_at IS NULL AND invalidated_at IS NULL`
+        )
+        .all(challenge.email, challenge.purpose) as Array<{ challenge_token: string; payload_json: string }>;
+
+      for (const prev of prevRows) {
+        if (prev.challenge_token === challenge.challenge_id) continue;
+        const prevEnv = parseSqliteEnvelope(prev.payload_json);
+        if (prevEnv && prevEnv.status === 'active') {
+          prevEnv.status = 'superseded';
+          db.prepare(
+            `UPDATE otp_challenges
+             SET otp_hash = '', payload_json = ?, invalidated_at = ?, expires_at = ?
+             WHERE challenge_token = ?`
+          ).run(JSON.stringify(prevEnv), new Date(nowMs).toISOString(), supersededExpiresIso, prev.challenge_token);
+        }
+      }
+
+      const envelope: SqliteOtpEnvelope = {
+        subject_ref: challenge.subject_ref,
+        resend_count: challenge.resend_count,
+        max_resends: challenge.max_resends,
+        created_at_ms: challenge.created_at_ms,
+        expires_at_ms: challenge.expires_at_ms,
+        status: challenge.status,
+        payload: { ...challenge.payload },
+      };
+
+      db.prepare(
+        `INSERT INTO otp_challenges (
+          challenge_token, user_id, email, purpose, otp_hash, payload_json,
+          attempt_count, max_attempts, expires_at, resend_available_at, ip_address
+        ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`
+      ).run(
+        challenge.challenge_id,
+        challenge.user_id ?? null,
+        challenge.email,
+        challenge.purpose,
+        challenge.otp_verifier,
+        JSON.stringify(envelope),
+        challenge.max_attempts,
+        expiresAtIso,
+        resendAvailableIso,
+        challenge.ip_address || ''
+      );
+    });
+  }
+
+  getChallenge(challengeId: string, nowMs = Date.now()): StoredOtpChallenge | null {
+    const row = db
+      .prepare('SELECT * FROM otp_challenges WHERE challenge_token = ?')
+      .get(challengeId) as SqliteOtpRow | undefined;
+    if (!row) return null;
+    const stored = rowToStoredChallenge(row);
+    if (!stored) return null;
+    const rowExpiresMs = Date.parse(row.expires_at) || stored.expires_at_ms;
+    if (nowMs >= rowExpiresMs && stored.status === 'active') {
+      db.prepare('DELETE FROM otp_challenges WHERE challenge_token = ?').run(challengeId);
+      return null;
+    }
+    return stored;
+  }
+
+  invalidateChallenge(challengeId: string): void {
+    db.prepare('DELETE FROM otp_challenges WHERE challenge_token = ?').run(challengeId);
+  }
+
+  verifyAtomic(params: {
+    challengeId: string;
+    nowMs: number;
+    expectedPurpose?: string;
+    expectedEmail?: string;
+    expectedSubjectRef?: string;
+    computedVerifier: string;
+  }): AtomicVerifyStoreResult {
+    return runSqliteImmediate<AtomicVerifyStoreResult>(() => {
+      const row = db
+        .prepare('SELECT * FROM otp_challenges WHERE challenge_token = ?')
+        .get(params.challengeId) as SqliteOtpRow | undefined;
+      if (!row) return { ok: false, code: 'not_found' };
+
+      const env = parseSqliteEnvelope(row.payload_json);
+      if (!env) return { ok: false, code: 'not_found' };
+      const stored = rowToStoredChallenge(row);
+      if (!stored) return { ok: false, code: 'not_found' };
+
+      if (stored.status === 'consumed') return { ok: false, code: 'already_used' };
+      if (stored.status === 'locked') return { ok: false, code: 'locked', attempts_remaining: 0 };
+      if (stored.status === 'superseded') return { ok: false, code: 'invalidated' };
+
+      const rowExpiresMs = Date.parse(row.expires_at) || stored.expires_at_ms;
+      if (params.nowMs >= stored.expires_at_ms || params.nowMs >= rowExpiresMs) {
+        db.prepare('DELETE FROM otp_challenges WHERE challenge_token = ?').run(params.challengeId);
+        return { ok: false, code: 'expired' };
+      }
+
+      if (params.expectedPurpose && stored.purpose !== params.expectedPurpose) {
+        return { ok: false, code: 'context_mismatch' };
+      }
+      if (params.expectedEmail && stored.email !== params.expectedEmail) {
+        return { ok: false, code: 'context_mismatch' };
+      }
+      if (params.expectedSubjectRef && stored.subject_ref !== params.expectedSubjectRef) {
+        return { ok: false, code: 'context_mismatch' };
+      }
+
+      if (row.attempt_count >= row.max_attempts) {
+        env.status = 'locked';
+        db.prepare('UPDATE otp_challenges SET payload_json = ? WHERE challenge_token = ?').run(
+          JSON.stringify(env),
+          params.challengeId
+        );
+        return { ok: false, code: 'locked', attempts_remaining: 0 };
+      }
+
+      if (stored.otp_verifier !== params.computedVerifier) {
+        const nextAttempts = row.attempt_count + 1;
+        const remaining = Math.max(0, row.max_attempts - nextAttempts);
+        if (nextAttempts >= row.max_attempts) {
+          env.status = 'locked';
+          db.prepare('UPDATE otp_challenges SET attempt_count = ?, payload_json = ? WHERE challenge_token = ?').run(
+            nextAttempts,
+            JSON.stringify(env),
+            params.challengeId
+          );
+          return { ok: false, code: 'locked', attempts_remaining: 0 };
+        }
+        db.prepare('UPDATE otp_challenges SET attempt_count = ? WHERE challenge_token = ?').run(
+          nextAttempts,
+          params.challengeId
+        );
+        return { ok: false, code: 'invalid_code', attempts_remaining: remaining };
+      }
+
+      const snapshot: StoredOtpChallenge = { ...stored, payload: { ...stored.payload } };
+      env.status = 'consumed';
+      env.payload = {};
+      const consumedTtlIso = new Date(params.nowMs + 120_000).toISOString();
+      db.prepare(
+        `UPDATE otp_challenges
+         SET otp_hash = '', payload_json = ?, verified_at = ?, expires_at = ?
+         WHERE challenge_token = ?`
+      ).run(JSON.stringify(env), new Date(params.nowMs).toISOString(), consumedTtlIso, params.challengeId);
+      return { ok: true, challenge: snapshot };
+    });
+  }
+
+  prepareResend(challengeId: string, nowMs = Date.now()): AtomicResendCheckResult {
+    return runSqliteImmediate<AtomicResendCheckResult>(() => {
+      const row = db
+        .prepare('SELECT * FROM otp_challenges WHERE challenge_token = ?')
+        .get(challengeId) as SqliteOtpRow | undefined;
+      if (!row) return { ok: false, code: 'not_found' };
+
+      const env = parseSqliteEnvelope(row.payload_json);
+      if (!env) return { ok: false, code: 'not_found' };
+      const stored = rowToStoredChallenge(row);
+      if (!stored) return { ok: false, code: 'not_found' };
+
+      if (stored.status === 'consumed') return { ok: false, code: 'already_used' };
+      if (stored.status === 'superseded') return { ok: false, code: 'invalidated' };
+
+      const rowExpiresMs = Date.parse(row.expires_at) || stored.expires_at_ms;
+      if (nowMs >= stored.expires_at_ms || nowMs >= rowExpiresMs) {
+        db.prepare('DELETE FROM otp_challenges WHERE challenge_token = ?').run(challengeId);
+        return { ok: false, code: 'expired' };
+      }
+
+      const cooldownUntilMs = Date.parse(row.resend_available_at) || 0;
+      if (cooldownUntilMs > nowMs) {
+        return {
+          ok: false,
+          code: 'cooldown',
+          retry_after_seconds: Math.max(1, Math.ceil((cooldownUntilMs - nowMs) / 1000)),
+        };
+      }
+
+      if (env.resend_count >= env.max_resends) {
+        return { ok: false, code: 'max_resends' };
+      }
+
+      const snapshot: StoredOtpChallenge = { ...stored, payload: { ...stored.payload } };
+      env.status = 'superseded';
+      const supersededTtlIso = new Date(nowMs + 120_000).toISOString();
+      db.prepare(
+        `UPDATE otp_challenges
+         SET otp_hash = '', payload_json = ?, invalidated_at = ?, expires_at = ?
+         WHERE challenge_token = ?`
+      ).run(JSON.stringify(env), new Date(nowMs).toISOString(), supersededTtlIso, challengeId);
+      return { ok: true, challenge: snapshot, updatedResendCount: env.resend_count + 1 };
+    });
+  }
+
+  updateStoredPayload(challengeId: string, payloadPatch: Record<string, unknown>, ttlSeconds = 600): void {
+    runSqliteImmediate(() => {
+      const row = db
+        .prepare('SELECT payload_json FROM otp_challenges WHERE challenge_token = ?')
+        .get(challengeId) as { payload_json: string } | undefined;
+      if (!row) return;
+      const env = parseSqliteEnvelope(row.payload_json);
+      if (!env) return;
+      env.payload = { ...env.payload, ...payloadPatch };
+      const nextExpiresIso = new Date(Date.now() + ttlSeconds * 1000).toISOString();
+      db.prepare('UPDATE otp_challenges SET payload_json = ?, expires_at = ? WHERE challenge_token = ?').run(
+        JSON.stringify(env),
+        nextExpiresIso,
+        challengeId
+      );
+    });
+  }
+}
+
 const VALID_REDIS_URL_PREFIXES = ['redis://', 'rediss://'];
 
 export function getConfiguredRedisUrl(): string {
@@ -374,14 +697,28 @@ export function getConfiguredRedisUrl(): string {
 
 export function isRedisRequired(): boolean {
   if (process.env.OTP_REQUIRE_REDIS === 'true') return true;
-  if (process.env.NODE_ENV === 'production') return true;
   return Boolean(getConfiguredRedisUrl());
 }
 
 const memoryStore = new EphemeralAtomicStore();
+const sqliteStore = new SqliteAtomicOtpStore();
 let redisClient: Redis | null = null;
 let redisClientUrl = '';
 let simulatedOutage = false;
+let loggedSqliteFallbackWarning = false;
+
+function shouldUseSqliteFallback(): boolean {
+  return process.env.NODE_ENV === 'production';
+}
+
+function noteSqliteFallbackOnce(): void {
+  if (!loggedSqliteFallbackWarning) {
+    loggedSqliteFallbackWarning = true;
+    console.warn(
+      '[Auvrenta OTP] REDIS_URL is not configured; using transactional SQLite otp_challenges store (single-instance mode). Set REDIS_URL and OTP_REQUIRE_REDIS=true for multi-instance deployments.'
+    );
+  }
+}
 
 export function setSimulatedRedisOutage(unavailable: boolean): void {
   if (process.env.NODE_ENV === 'production') return;
@@ -435,9 +772,14 @@ export async function saveOtpChallenge(
   challenge: StoredOtpChallenge,
   expirySeconds: number,
   resendCooldownSeconds: number
-): Promise<'redis' | 'memory'> {
+): Promise<'redis' | 'sqlite' | 'memory'> {
   const client = await getRedisClient();
   if (!client) {
+    if (shouldUseSqliteFallback()) {
+      noteSqliteFallbackOnce();
+      sqliteStore.saveChallenge(challenge, expirySeconds, resendCooldownSeconds);
+      return 'sqlite';
+    }
     memoryStore.saveChallenge(challenge, expirySeconds, resendCooldownSeconds);
     return 'memory';
   }
@@ -477,6 +819,9 @@ export async function saveOtpChallenge(
 export async function getOtpChallengeRecord(challengeId: string): Promise<StoredOtpChallenge | null> {
   const client = await getRedisClient();
   if (!client) {
+    if (shouldUseSqliteFallback()) {
+      return sqliteStore.getChallenge(challengeId);
+    }
     return memoryStore.getChallenge(challengeId);
   }
   try {
@@ -500,6 +845,10 @@ export async function getOtpChallengeRecord(challengeId: string): Promise<Stored
 export async function invalidateOtpChallenge(challengeId: string): Promise<void> {
   const client = await getRedisClient();
   if (!client) {
+    if (shouldUseSqliteFallback()) {
+      sqliteStore.invalidateChallenge(challengeId);
+      return;
+    }
     memoryStore.invalidateChallenge(challengeId);
     return;
   }
@@ -520,6 +869,9 @@ export async function verifyOtpChallengeAtomic(params: {
   const nowMs = Date.now();
   const client = await getRedisClient();
   if (!client) {
+    if (shouldUseSqliteFallback()) {
+      return sqliteStore.verifyAtomic({ ...params, nowMs });
+    }
     return memoryStore.verifyAtomic({ ...params, nowMs });
   }
 
@@ -567,6 +919,9 @@ export async function prepareResendAtomic(
   const nowMs = Date.now();
   const client = await getRedisClient();
   if (!client) {
+    if (shouldUseSqliteFallback()) {
+      return sqliteStore.prepareResend(challengeId, nowMs);
+    }
     return memoryStore.prepareResend(challengeId, nowMs);
   }
 
@@ -616,6 +971,10 @@ export async function storePostVerifyPayload(
 ): Promise<void> {
   const client = await getRedisClient();
   if (!client) {
+    if (shouldUseSqliteFallback()) {
+      sqliteStore.updateStoredPayload(challengeId, payloadPatch, ttlSeconds);
+      return;
+    }
     memoryStore.updateStoredPayload(challengeId, payloadPatch, ttlSeconds);
     return;
   }

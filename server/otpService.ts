@@ -210,7 +210,10 @@ export async function issueOtpChallenge(params: {
       ok: false,
       status: 503,
       code: 'email_delivery_failed',
-      detail: "We couldn't send your verification code. Please try again.",
+      detail:
+        emailResult.channel === 'unconfigured'
+          ? emailResult.notice
+          : "We couldn't send your verification code. Please try again.",
     };
   }
 

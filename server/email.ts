@@ -45,9 +45,33 @@ function isProductionEnv(): boolean {
 }
 
 function getEmailProviderApiKey(): string {
-  const raw = (process.env.EMAIL_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || '').trim();
+  const raw = (
+    process.env.EMAIL_API_KEY ||
+    process.env.EMAIL_PROVIDER_API_KEY ||
+    process.env.RESEND_API_KEY ||
+    ''
+  ).trim();
   if (!raw || PLACEHOLDER_API_KEYS.has(raw)) return '';
   return raw;
+}
+
+function resolveEmailProvider(apiKey: string): string {
+  const explicit = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
+  if (explicit) return explicit;
+  if (apiKey && (Boolean(process.env.RESEND_API_KEY?.trim()) || apiKey.startsWith('re_'))) {
+    return 'resend';
+  }
+  return isProductionEnv() ? '' : 'console';
+}
+
+let loggedUnconfiguredEmailWarning = false;
+function noteUnconfiguredEmailOnce(): void {
+  if (!loggedUnconfiguredEmailWarning && isProductionEnv()) {
+    loggedUnconfiguredEmailWarning = true;
+    console.warn(
+      '[Auvrenta Email] Transactional email provider is not configured in production. Set EMAIL_PROVIDER=resend (or webhook), EMAIL_API_KEY/RESEND_API_KEY, and EMAIL_FROM_ADDRESS in server environment variables.'
+    );
+  }
 }
 
 function getSenderConfig(): {
@@ -293,8 +317,8 @@ export async function sendOtpEmail(params: {
   expirySeconds: number;
   expiresAtIso: string;
 }): Promise<TransactionalEmailResult> {
-  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? '' : 'console')).trim().toLowerCase();
   const apiKey = getEmailProviderApiKey();
+  const provider = resolveEmailProvider(apiKey);
   const { fromHeader, replyTo } = getSenderConfig();
   const expiryMinutes = Math.max(1, Math.round(params.expirySeconds / 60));
 
@@ -332,6 +356,7 @@ export async function sendOtpEmail(params: {
       );
 
       if (!response.ok) {
+        console.warn(`[Auvrenta Email] Resend rejected OTP delivery with HTTP ${response.status}.`);
         return {
           ok: false,
           configured: true,
@@ -442,12 +467,15 @@ export async function sendOtpEmail(params: {
     };
   }
 
+  noteUnconfiguredEmailOnce();
   return {
     ok: false,
     configured: false,
     channel: 'unconfigured',
-    notice: "We couldn't send your verification code. Please try again.",
-    error: "We couldn't send your verification code. Please try again.",
+    notice:
+      'Live email verification is not configured on this server yet. Please use Demo Workspace to explore or ask the administrator to enable email delivery.',
+    error:
+      'Live email verification is not configured on this server yet. Please use Demo Workspace to explore or ask the administrator to enable email delivery.',
   };
 }
 
@@ -457,8 +485,8 @@ export async function sendSecurityAlertEmail(params: {
   title: string;
   summary: string;
 }): Promise<void> {
-  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? '' : 'console')).trim().toLowerCase();
   const apiKey = getEmailProviderApiKey();
+  const provider = resolveEmailProvider(apiKey);
   const { fromHeader, replyTo } = getSenderConfig();
 
   if (provider === 'resend' && apiKey) {
@@ -506,8 +534,8 @@ export async function sendRiskAlertEmail(params: {
   text: string;
   workspaceName?: string;
 }): Promise<{ channel: 'resend' | 'webhook' | 'dev_mailbox' | 'unconfigured'; ok: boolean; notice: string }> {
-  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? '' : 'console')).trim().toLowerCase();
   const apiKey = getEmailProviderApiKey();
+  const provider = resolveEmailProvider(apiKey);
   const { fromHeader, replyTo } = getSenderConfig();
   const safeHtml = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#F5F5F3;color:#171717;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;"><div style="max-width:580px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E6E3;border-radius:16px;padding:28px;"><div style="font-size:13px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:12px;">AUVRENTA Risk Alert</div><pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;margin:0;color:#262626;">${escapeHtml(
     params.text
