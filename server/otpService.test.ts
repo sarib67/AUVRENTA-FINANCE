@@ -999,8 +999,42 @@ describe('Email-Bound Redis OTP & Session Security', () => {
       if (sent.ok) {
         assert.equal(sent.challenge.delivery_channel, 'resend');
       }
+
+      // Setting BREVO_API_KEY alone auto-selects Brevo provider
+      delete process.env.RESEND_API_KEY;
+      process.env.BREVO_API_KEY = 'xkeysib-test-brevo-key-123456';
+      process.env.EMAIL_FROM_ADDRESS = 'AUVRENTA <noreply@example.com>';
+      capturedUrl = '';
+      const sentBrevo = await issueOtpChallenge({
+        email: `brevo.${testSuffix}@aurelistest.example`,
+        recipientName: 'Brevo User',
+        purpose: 'register_workspace',
+      });
+      assert.equal(sentBrevo.ok, true);
+      assert.equal(capturedUrl, 'https://api.brevo.com/v3/smtp/email');
+      if (sentBrevo.ok) {
+        assert.equal(sentBrevo.challenge.delivery_channel, 'brevo');
+      }
+
+      // Setting SENDGRID_API_KEY alone auto-selects SendGrid provider
+      delete process.env.BREVO_API_KEY;
+      process.env.SENDGRID_API_KEY = 'SG.test-sendgrid-key-123456';
+      capturedUrl = '';
+      const sentSg = await issueOtpChallenge({
+        email: `sg.${testSuffix}@aurelistest.example`,
+        recipientName: 'SG User',
+        purpose: 'register_workspace',
+      });
+      assert.equal(sentSg.ok, true);
+      assert.equal(capturedUrl, 'https://api.sendgrid.com/v3/mail/send');
+      if (sentSg.ok) {
+        assert.equal(sentSg.challenge.delivery_channel, 'sendgrid');
+      }
     } finally {
       globalThis.fetch = origFetch;
+      delete process.env.BREVO_API_KEY;
+      delete process.env.SENDGRID_API_KEY;
+      delete process.env.EMAIL_FROM_ADDRESS;
       if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = prevNodeEnv;
       if (prevProvider === undefined) delete process.env.EMAIL_PROVIDER;

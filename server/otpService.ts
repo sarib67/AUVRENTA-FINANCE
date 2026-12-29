@@ -105,7 +105,7 @@ export interface IssuedChallengePublic {
   resend_cooldown_seconds: number;
   max_attempts: number;
   resends_remaining: number;
-  delivery_channel: 'resend' | 'webhook' | 'dev_mailbox' | 'unconfigured';
+  delivery_channel: 'resend' | 'brevo' | 'sendgrid' | 'webhook' | 'dev_mailbox' | 'unconfigured';
   delivery_notice: string;
   message: string;
   email_sent: boolean;

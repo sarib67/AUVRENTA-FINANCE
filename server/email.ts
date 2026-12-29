@@ -5,7 +5,7 @@ export type OtpEmailPurpose = 'register_workspace' | 'login' | 'forgot_password'
 export interface TransactionalEmailResult {
   ok: boolean;
   configured: boolean;
-  channel: 'resend' | 'webhook' | 'dev_mailbox' | 'unconfigured';
+  channel: 'resend' | 'brevo' | 'sendgrid' | 'webhook' | 'dev_mailbox' | 'unconfigured';
   notice: string;
   error?: string;
 }
@@ -49,6 +49,8 @@ function getEmailProviderApiKey(): string {
     process.env.EMAIL_API_KEY ||
     process.env.EMAIL_PROVIDER_API_KEY ||
     process.env.RESEND_API_KEY ||
+    process.env.BREVO_API_KEY ||
+    process.env.SENDGRID_API_KEY ||
     ''
   ).trim();
   if (!raw || PLACEHOLDER_API_KEYS.has(raw)) return '';
@@ -58,8 +60,16 @@ function getEmailProviderApiKey(): string {
 function resolveEmailProvider(apiKey: string): string {
   const explicit = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
   if (explicit) return explicit;
-  if (apiKey && (Boolean(process.env.RESEND_API_KEY?.trim()) || apiKey.startsWith('re_'))) {
-    return 'resend';
+  if (apiKey) {
+    if (Boolean(process.env.BREVO_API_KEY?.trim()) || apiKey.startsWith('xkeysib-')) {
+      return 'brevo';
+    }
+    if (Boolean(process.env.SENDGRID_API_KEY?.trim()) || apiKey.startsWith('SG.')) {
+      return 'sendgrid';
+    }
+    if (Boolean(process.env.RESEND_API_KEY?.trim()) || apiKey.startsWith('re_')) {
+      return 'resend';
+    }
   }
   return isProductionEnv() ? '' : 'console';
 }
@@ -69,21 +79,26 @@ function noteUnconfiguredEmailOnce(): void {
   if (!loggedUnconfiguredEmailWarning && isProductionEnv()) {
     loggedUnconfiguredEmailWarning = true;
     console.warn(
-      '[Auvrenta Email] Transactional email provider is not configured in production. Set EMAIL_PROVIDER=resend (or webhook), EMAIL_API_KEY/RESEND_API_KEY, and EMAIL_FROM_ADDRESS in server environment variables.'
+      '[Auvrenta Email] Transactional email provider is not configured in production. Set RESEND_API_KEY, BREVO_API_KEY, SENDGRID_API_KEY (or EMAIL_PROVIDER + EMAIL_API_KEY / EMAIL_WEBHOOK_URL) and EMAIL_FROM_ADDRESS in server environment variables.'
     );
   }
 }
 
 function getSenderConfig(): {
+  fromName: string;
+  fromEmail: string;
   fromHeader: string;
   replyTo?: string;
 } {
-  const fromName = (process.env.EMAIL_FROM_NAME || 'AUVRENTA').trim();
-  const fromEmail = (process.env.EMAIL_FROM_ADDRESS || 'verify@your-verified-domain.com').trim();
-  const fromHeader = fromEmail.includes('<') ? fromEmail : `${fromName} <${fromEmail}>`;
+  const defaultName = (process.env.EMAIL_FROM_NAME || 'AUVRENTA').trim();
+  const rawFrom = (process.env.EMAIL_FROM_ADDRESS || 'verify@your-verified-domain.com').trim();
+  const bracketMatch = rawFrom.match(/^(.*?)<\s*([^>]+)\s*>$/);
+  const fromName = bracketMatch ? bracketMatch[1].trim() || defaultName : defaultName;
+  const fromEmail = bracketMatch ? bracketMatch[2].trim() : rawFrom;
+  const fromHeader = rawFrom.includes('<') ? rawFrom : `${fromName} <${fromEmail}>`;
   const replyToRaw = (process.env.EMAIL_REPLY_TO || '').trim();
   const replyTo = replyToRaw && !replyToRaw.includes('your-verified-domain.com') ? replyToRaw : undefined;
-  return { fromHeader, replyTo };
+  return { fromName, fromEmail, fromHeader, replyTo };
 }
 
 function isAllowedWebhookUrl(rawUrl: string): boolean {
@@ -319,7 +334,7 @@ export async function sendOtpEmail(params: {
 }): Promise<TransactionalEmailResult> {
   const apiKey = getEmailProviderApiKey();
   const provider = resolveEmailProvider(apiKey);
-  const { fromHeader, replyTo } = getSenderConfig();
+  const { fromName, fromEmail, fromHeader, replyTo } = getSenderConfig();
   const expiryMinutes = Math.max(1, Math.round(params.expirySeconds / 60));
 
   const template = buildOtpEmailTemplates({
@@ -376,6 +391,115 @@ export async function sendOtpEmail(params: {
         ok: false,
         configured: true,
         channel: 'resend',
+        notice: "We couldn't send your verification code. Please try again.",
+        error: "We couldn't send your verification code. Please try again.",
+      };
+    }
+  }
+
+  if (provider === 'brevo' && apiKey) {
+    try {
+      const response = await emailProviderBreaker.execute(() =>
+        fetchWithTimeout(
+          'https://api.brevo.com/v3/smtp/email',
+          {
+            method: 'POST',
+            headers: {
+              'api-key': apiKey,
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              sender: { name: fromName, email: fromEmail },
+              to: [{ email: params.recipientEmail, name: params.recipientName || params.recipientEmail }],
+              ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+              subject: template.subject,
+              htmlContent: template.html,
+              textContent: template.text,
+            }),
+          },
+          8000
+        )
+      );
+
+      if (!response.ok) {
+        console.warn(`[Auvrenta Email] Brevo rejected OTP delivery with HTTP ${response.status}.`);
+        return {
+          ok: false,
+          configured: true,
+          channel: 'brevo',
+          notice: "We couldn't send your verification code. Please try again.",
+          error: "We couldn't send your verification code. Please try again.",
+        };
+      }
+      return {
+        ok: true,
+        configured: true,
+        channel: 'brevo',
+        notice: 'Verification code sent to your email address.',
+      };
+    } catch {
+      return {
+        ok: false,
+        configured: true,
+        channel: 'brevo',
+        notice: "We couldn't send your verification code. Please try again.",
+        error: "We couldn't send your verification code. Please try again.",
+      };
+    }
+  }
+
+  if (provider === 'sendgrid' && apiKey) {
+    try {
+      const response = await emailProviderBreaker.execute(() =>
+        fetchWithTimeout(
+          'https://api.sendgrid.com/v3/mail/send',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              personalizations: [
+                {
+                  to: [{ email: params.recipientEmail, name: params.recipientName || undefined }],
+                },
+              ],
+              from: { email: fromEmail, name: fromName },
+              ...(replyTo ? { reply_to: { email: replyTo } } : {}),
+              subject: template.subject,
+              content: [
+                { type: 'text/plain', value: template.text },
+                { type: 'text/html', value: template.html },
+              ],
+            }),
+          },
+          8000
+        )
+      );
+
+      if (!response.ok) {
+        console.warn(`[Auvrenta Email] SendGrid rejected OTP delivery with HTTP ${response.status}.`);
+        return {
+          ok: false,
+          configured: true,
+          channel: 'sendgrid',
+          notice: "We couldn't send your verification code. Please try again.",
+          error: "We couldn't send your verification code. Please try again.",
+        };
+      }
+      return {
+        ok: true,
+        configured: true,
+        channel: 'sendgrid',
+        notice: 'Verification code sent to your email address.',
+      };
+    } catch {
+      return {
+        ok: false,
+        configured: true,
+        channel: 'sendgrid',
         notice: "We couldn't send your verification code. Please try again.",
         error: "We couldn't send your verification code. Please try again.",
       };
@@ -533,7 +657,7 @@ export async function sendRiskAlertEmail(params: {
   subject: string;
   text: string;
   workspaceName?: string;
-}): Promise<{ channel: 'resend' | 'webhook' | 'dev_mailbox' | 'unconfigured'; ok: boolean; notice: string }> {
+}): Promise<{ channel: 'resend' | 'brevo' | 'sendgrid' | 'webhook' | 'dev_mailbox' | 'unconfigured'; ok: boolean; notice: string }> {
   const apiKey = getEmailProviderApiKey();
   const provider = resolveEmailProvider(apiKey);
   const { fromHeader, replyTo } = getSenderConfig();
