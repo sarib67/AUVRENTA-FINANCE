@@ -14,7 +14,8 @@ export type WsEventType =
   | 'notification.created'
   | 'investment.updated'
   | 'automation.executed'
-  | 'workspace.task_updated';
+  | 'workspace.task_updated'
+  | 'email.delivery_updated';
 
 interface ClientSocket {
   ws: WebSocket;

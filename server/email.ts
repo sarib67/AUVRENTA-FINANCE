@@ -2,12 +2,40 @@ import { emailProviderBreaker, fetchWithTimeout } from './resilience.ts';
 
 export type OtpEmailPurpose = 'register_workspace' | 'login' | 'forgot_password';
 
+export type EmailDeliveryChannel = 'resend' | 'brevo' | 'sendgrid' | 'webhook' | 'dev_mailbox' | 'unconfigured';
+
 export interface TransactionalEmailResult {
   ok: boolean;
   configured: boolean;
-  channel: 'resend' | 'brevo' | 'sendgrid' | 'webhook' | 'dev_mailbox' | 'unconfigured';
+  channel: EmailDeliveryChannel;
   notice: string;
   error?: string;
+  provider_message_id?: string;
+  http_status?: number;
+}
+
+export interface EmailEnvCheck {
+  key: string;
+  label: string;
+  present: boolean;
+  required: boolean;
+  note: string;
+}
+
+export interface EmailDeliveryStatus {
+  configured: boolean;
+  provider: EmailDeliveryChannel;
+  is_production: boolean;
+  sender_name: string;
+  sender_address: string;
+  sender_is_placeholder: boolean;
+  reply_to_configured: boolean;
+  otp_store: 'redis' | 'sqlite' | 'memory';
+  redis_required: boolean;
+  otp_expiry_seconds: number;
+  otp_max_attempts: number;
+  otp_resend_cooldown_seconds: number;
+  env_checks: EmailEnvCheck[];
 }
 
 export interface DevOutboxMessage {
@@ -331,20 +359,41 @@ export async function sendOtpEmail(params: {
   workspaceName?: string;
   expirySeconds: number;
   expiresAtIso: string;
+  diagnosticTest?: boolean;
 }): Promise<TransactionalEmailResult> {
   const apiKey = getEmailProviderApiKey();
   const provider = resolveEmailProvider(apiKey);
   const { fromName, fromEmail, fromHeader, replyTo } = getSenderConfig();
   const expiryMinutes = Math.max(1, Math.round(params.expirySeconds / 60));
 
-  const template = buildOtpEmailTemplates({
-    recipientName: params.recipientName,
-    recipientEmail: params.recipientEmail,
-    otpCode: params.otpCode,
-    purpose: params.purpose,
-    workspaceName: params.workspaceName,
-    expiryMinutes,
-  });
+  const template = params.diagnosticTest
+    ? (() => {
+        const subject = 'AUVRENTA Diagnostic Test — Email & OTP Dispatcher';
+        const safeName = escapeHtml(params.recipientName || 'Administrator');
+        const safeProvider = escapeHtml(provider || 'dev_mailbox');
+        const ts = new Date().toISOString();
+        const text = [
+          `Hello ${params.recipientName || 'Administrator'},`,
+          '',
+          'This is a diagnostic test email from AUVRENTA Financial.',
+          'Your transactional email and 6-digit OTP dispatcher pipeline is functioning properly.',
+          '',
+          `Active provider: ${provider || 'dev_mailbox'}`,
+          `Timestamp: ${ts}`,
+          '',
+          'No sign-in action is required. This message does not contain a live verification code.',
+        ].join('\n');
+        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:24px;background:#F5F5F3;color:#171717;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E6E3;border-radius:16px;overflow:hidden;"><tr><td style="padding:24px 28px;border-bottom:1px solid #E6E6E3;"><div style="font-size:15px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;">AUVRENTA</div><div style="font-size:11px;color:#636363;margin-top:4px;">Transactional Email &amp; OTP Dispatcher Check</div></td></tr><tr><td style="padding:28px;"><p style="margin:0 0 12px;font-size:14px;">Hello ${safeName},</p><p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#404040;">Your transactional email and 6-digit OTP dispatcher pipeline responded successfully.</p><div style="background:#F5F5F3;border:1px solid #E6E6E3;border-radius:12px;padding:16px 18px;font-size:12px;color:#404040;margin:0 0 16px;"><div><strong>Active Provider:</strong> ${safeProvider}</div><div style="margin-top:4px;"><strong>Dispatched At:</strong> ${escapeHtml(ts)}</div></div><p style="margin:0;font-size:12px;color:#636363;">No sign-in action is required. This message does not contain a live verification code.</p></td></tr></table></body></html>`;
+        return { subject, html, text };
+      })()
+    : buildOtpEmailTemplates({
+        recipientName: params.recipientName,
+        recipientEmail: params.recipientEmail,
+        otpCode: params.otpCode,
+        purpose: params.purpose,
+        workspaceName: params.workspaceName,
+        expiryMinutes,
+      });
 
   if (provider === 'resend' && apiKey) {
     try {
@@ -376,14 +425,24 @@ export async function sendOtpEmail(params: {
           ok: false,
           configured: true,
           channel: 'resend',
+          http_status: response.status,
           notice: "We couldn't send your verification code. Please try again.",
           error: "We couldn't send your verification code. Please try again.",
         };
+      }
+      let msgId = '';
+      try {
+        const json = (await response.json()) as { id?: string };
+        msgId = typeof json?.id === 'string' ? json.id : '';
+      } catch {
+        // optional id
       }
       return {
         ok: true,
         configured: true,
         channel: 'resend',
+        http_status: response.status,
+        provider_message_id: msgId,
         notice: 'Verification code sent to your email address.',
       };
     } catch {
@@ -428,14 +487,24 @@ export async function sendOtpEmail(params: {
           ok: false,
           configured: true,
           channel: 'brevo',
+          http_status: response.status,
           notice: "We couldn't send your verification code. Please try again.",
           error: "We couldn't send your verification code. Please try again.",
         };
+      }
+      let msgId = '';
+      try {
+        const json = (await response.json()) as { messageId?: string };
+        msgId = typeof json?.messageId === 'string' ? json.messageId : '';
+      } catch {
+        // optional id
       }
       return {
         ok: true,
         configured: true,
         channel: 'brevo',
+        http_status: response.status,
+        provider_message_id: msgId,
         notice: 'Verification code sent to your email address.',
       };
     } catch {
@@ -485,14 +554,18 @@ export async function sendOtpEmail(params: {
           ok: false,
           configured: true,
           channel: 'sendgrid',
+          http_status: response.status,
           notice: "We couldn't send your verification code. Please try again.",
           error: "We couldn't send your verification code. Please try again.",
         };
       }
+      const msgId = response.headers.get('x-message-id') || '';
       return {
         ok: true,
         configured: true,
         channel: 'sendgrid',
+        http_status: response.status,
+        provider_message_id: msgId,
         notice: 'Verification code sent to your email address.',
       };
     } catch {
@@ -754,5 +827,153 @@ export async function sendRiskAlertEmail(params: {
     channel: 'unconfigured',
     ok: false,
     notice: 'No transactional email provider configured on this server.',
+  };
+}
+
+export function getEmailDeliveryStatus(opts: {
+  otpStore: 'redis' | 'sqlite' | 'memory';
+  redisRequired: boolean;
+  otpExpirySeconds: number;
+  otpMaxAttempts: number;
+  otpResendCooldownSeconds: number;
+}): EmailDeliveryStatus {
+  const apiKey = getEmailProviderApiKey();
+  const rawProvider = resolveEmailProvider(apiKey);
+  const { fromName, fromEmail, replyTo } = getSenderConfig();
+  const webhookUrlRaw = (process.env.EMAIL_WEBHOOK_URL || '').trim();
+  const webhookValid = Boolean(webhookUrlRaw && isAllowedWebhookUrl(webhookUrlRaw));
+  const senderIsPlaceholder =
+    !fromEmail || fromEmail.toLowerCase().includes('your-verified-domain.com');
+
+  let effectiveProvider: EmailDeliveryChannel = 'unconfigured';
+  let configured = false;
+
+  if (rawProvider === 'resend' && apiKey) {
+    effectiveProvider = 'resend';
+    configured = true;
+  } else if (rawProvider === 'brevo' && apiKey) {
+    effectiveProvider = 'brevo';
+    configured = true;
+  } else if (rawProvider === 'sendgrid' && apiKey) {
+    effectiveProvider = 'sendgrid';
+    configured = true;
+  } else if (rawProvider === 'webhook' && webhookValid) {
+    effectiveProvider = 'webhook';
+    configured = true;
+  } else if (!isProductionEnv() && (rawProvider === 'console' || rawProvider === '' || !apiKey)) {
+    effectiveProvider = 'dev_mailbox';
+    configured = false;
+  }
+
+  const hasResendKey = Boolean(
+    (process.env.RESEND_API_KEY || '').trim() ||
+      ((process.env.EMAIL_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || '').trim().startsWith('re_'))
+  );
+  const hasBrevoKey = Boolean(
+    (process.env.BREVO_API_KEY || '').trim() ||
+      ((process.env.EMAIL_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || '').trim().startsWith('xkeysib-'))
+  );
+  const hasSendGridKey = Boolean(
+    (process.env.SENDGRID_API_KEY || '').trim() ||
+      ((process.env.EMAIL_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || '').trim().startsWith('SG.'))
+  );
+
+  const envChecks: EmailEnvCheck[] = [
+    {
+      key: 'BREVO_API_KEY',
+      label: 'Brevo API Key',
+      present: hasBrevoKey,
+      required: false,
+      note: 'Free tier supports single verified sender emails without a custom domain.',
+    },
+    {
+      key: 'RESEND_API_KEY',
+      label: 'Resend API Key',
+      present: hasResendKey,
+      required: false,
+      note: 'Recommended when sending from a verified custom domain.',
+    },
+    {
+      key: 'SENDGRID_API_KEY',
+      label: 'SendGrid API Key',
+      present: hasSendGridKey,
+      required: false,
+      note: 'Supports verified single senders and domain authentication.',
+    },
+    {
+      key: 'EMAIL_WEBHOOK_URL',
+      label: 'HTTPS Email Webhook',
+      present: webhookValid,
+      required: false,
+      note: 'Alternative custom HTTPS relay endpoint (requires EMAIL_PROVIDER=webhook).',
+    },
+    {
+      key: 'EMAIL_FROM_ADDRESS',
+      label: 'Verified Sender Address',
+      present: !senderIsPlaceholder,
+      required: true,
+      note: 'Must match the verified sender address or domain in your email provider.',
+    },
+    {
+      key: 'REDIS_URL',
+      label: 'Redis OTP Store',
+      present: opts.otpStore === 'redis',
+      required: false,
+      note: 'Optional for single-instance hosting; SQLite atomic OTP storage is active when unset.',
+    },
+  ];
+
+  return {
+    configured,
+    provider: effectiveProvider,
+    is_production: isProductionEnv(),
+    sender_name: fromName,
+    sender_address: senderIsPlaceholder ? 'Not set (placeholder)' : fromEmail,
+    sender_is_placeholder: senderIsPlaceholder,
+    reply_to_configured: Boolean(replyTo),
+    otp_store: opts.otpStore,
+    redis_required: opts.redisRequired,
+    otp_expiry_seconds: opts.otpExpirySeconds,
+    otp_max_attempts: opts.otpMaxAttempts,
+    otp_resend_cooldown_seconds: opts.otpResendCooldownSeconds,
+    env_checks: envChecks,
+  };
+}
+
+export async function sendTestTransactionalEmail(params: {
+  recipientEmail: string;
+  recipientName: string;
+  workspaceName?: string;
+}): Promise<TransactionalEmailResult & { latency_ms: number }> {
+  const startedAt = Date.now();
+  const result = await sendOtpEmail({
+    recipientName: params.recipientName || 'Administrator',
+    recipientEmail: params.recipientEmail,
+    otpCode: '000000',
+    purpose: 'login',
+    workspaceName: params.workspaceName,
+    expirySeconds: 300,
+    expiresAtIso: new Date(startedAt + 300_000).toISOString(),
+    diagnosticTest: true,
+  });
+  const latency_ms = Math.max(1, Date.now() - startedAt);
+  if (result.ok && result.channel === 'dev_mailbox') {
+    return {
+      ...result,
+      latency_ms,
+      notice:
+        'Test email rendered and queued in the local preview sandbox outbox (no live email provider configured in this environment).',
+    };
+  }
+  if (result.ok) {
+    return {
+      ...result,
+      latency_ms,
+      notice: `Test verification email dispatched via ${result.channel} to ${params.recipientEmail}.`,
+    };
+  }
+  return {
+    ...result,
+    latency_ms,
   };
 }

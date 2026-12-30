@@ -46,7 +46,22 @@ import {
   verifyOtpChallenge,
   issueTrustedDevice,
 } from '../otpService.ts';
-import { listDevOutboxMessages, sendRiskAlertEmail, sendSecurityAlertEmail } from '../email.ts';
+import {
+  getEmailDeliveryStatus,
+  listDevOutboxMessages,
+  sendRiskAlertEmail,
+  sendSecurityAlertEmail,
+  sendTestTransactionalEmail,
+} from '../email.ts';
+import {
+  applyWebhookEventUpdate,
+  getRawEmailEventById,
+  listEmailDeliveryTelemetry,
+  markEmailEventRetried,
+  recordEmailDeliveryEvent,
+  verifyEmailWebhookSignature,
+} from '../emailTelemetry.ts';
+import { getConfiguredRedisUrl, isRedisRequired } from '../redisOtpStore.ts';
 import { createEmptyWorkspaceForUser, seedStarterWorkspaceForUser } from '../seed.ts';
 import {
   buildAnalyticsSnapshot,
@@ -8759,6 +8774,268 @@ apiRouter.post('/system/backups', authRateLimiter, requireAuth, (req: Authentica
   } catch {
     res.status(500).json({ detail: 'Unable to create verified database backup snapshot.' });
   }
+});
+
+/* -------------------------------------------------------------------------- */
+/* Transactional Email & OTP Delivery Diagnostics (Admin-Only, No Key UI)     */
+/* -------------------------------------------------------------------------- */
+
+function buildEmailDeliverySnapshot() {
+  const otpCfg = getOtpConfig();
+  const hasRedisUrl = Boolean(getConfiguredRedisUrl());
+  const otpStore: 'redis' | 'sqlite' | 'memory' = hasRedisUrl
+    ? 'redis'
+    : process.env.NODE_ENV === 'production'
+    ? 'sqlite'
+    : 'memory';
+  return getEmailDeliveryStatus({
+    otpStore,
+    redisRequired: isRedisRequired(),
+    otpExpirySeconds: otpCfg.expirySeconds,
+    otpMaxAttempts: otpCfg.maxAttempts,
+    otpResendCooldownSeconds: otpCfg.resendCooldownSeconds,
+  });
+}
+
+apiRouter.get('/system/email-status', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const workspace = getCurrentWorkspaceForUser(req.user!.id);
+  if (!isAuthorizedGeoRole(workspace?.role_label || '')) {
+    res.status(403).json({ detail: 'Only authorized workspace administrators can view email delivery diagnostics.' });
+    return;
+  }
+
+  const recentCounts = db
+    .prepare(
+      `SELECT
+         SUM(CASE WHEN event_type = 'test_email_dispatched' THEN 1 ELSE 0 END) AS test_sent_24h,
+         SUM(CASE WHEN event_type = 'test_email_failed' OR event_type LIKE 'otp_delivery_failed_%' THEN 1 ELSE 0 END) AS failed_24h,
+         SUM(CASE WHEN event_type LIKE 'otp_issued_%' THEN 1 ELSE 0 END) AS otp_issued_24h
+       FROM security_events
+       WHERE datetime(created_at) >= datetime('now', '-24 hours')`
+    )
+    .get() as { test_sent_24h: number | null; failed_24h: number | null; otp_issued_24h: number | null } | undefined;
+
+  res.json({
+    status: buildEmailDeliverySnapshot(),
+    recipient_email: req.user!.email,
+    metrics_24h: {
+      otp_issued: Number(recentCounts?.otp_issued_24h || 0),
+      test_sent: Number(recentCounts?.test_sent_24h || 0),
+      failed: Number(recentCounts?.failed_24h || 0),
+    },
+  });
+});
+
+apiRouter.post('/system/email-test', otpRateLimiter, requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const workspace = getCurrentWorkspaceForUser(req.user!.id);
+  if (!isAuthorizedGeoRole(workspace?.role_label || '')) {
+    res.status(403).json({ detail: 'Only authorized workspace administrators can dispatch test emails.' });
+    return;
+  }
+
+  // Strictly dispatch only to the signed-in administrator's account email to prevent open-relay abuse
+  const targetEmail = normalizeEmail(req.user!.email);
+  const result = await sendTestTransactionalEmail({
+    recipientEmail: targetEmail,
+    recipientName: req.user!.full_name || 'Administrator',
+    workspaceName: workspace?.name || 'Auvrenta Workspace',
+  });
+
+  const telemetryEvent = recordEmailDeliveryEvent({
+    userId: req.user!.id,
+    recipientEmail: targetEmail,
+    purpose: 'diagnostic_test',
+    provider: result.channel,
+    providerMessageId: result.provider_message_id,
+    status: result.ok
+      ? result.channel === 'dev_mailbox'
+        ? 'queued'
+        : 'delivered'
+      : 'failed',
+    httpStatus: result.http_status ?? null,
+    latencyMs: result.latency_ms,
+    errorDetail: result.ok ? '' : result.notice,
+    canRetry: !result.ok,
+    isDiagnostic: true,
+  });
+
+  logSecurityEvent({
+    userId: req.user!.id,
+    email: targetEmail,
+    eventType: result.ok ? 'test_email_dispatched' : 'test_email_failed',
+    detail: result.ok
+      ? `Diagnostic test email dispatched via ${result.channel} (${result.latency_ms}ms).`
+      : `Diagnostic test email failed (${result.channel}, ${result.latency_ms}ms).`,
+    ipAddress: getClientIp(req),
+  });
+
+  const statusSnapshot = buildEmailDeliverySnapshot();
+  if (!result.ok) {
+    res.status(503).json({
+      ok: false,
+      channel: result.channel,
+      recipient: targetEmail,
+      latency_ms: result.latency_ms,
+      detail: result.notice,
+      event: telemetryEvent,
+      status: statusSnapshot,
+    });
+    return;
+  }
+
+  res.status(200).json({
+    ok: true,
+    channel: result.channel,
+    recipient: targetEmail,
+    latency_ms: result.latency_ms,
+    notice: result.notice,
+    event: telemetryEvent,
+    status: statusSnapshot,
+  });
+});
+
+apiRouter.get('/system/email-events', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const workspace = getCurrentWorkspaceForUser(req.user!.id);
+  if (!isAuthorizedGeoRole(workspace?.role_label || '')) {
+    res.status(403).json({ detail: 'Only authorized workspace administrators can inspect email delivery events.' });
+    return;
+  }
+
+  const rawWindow = String(req.query.window || '24h').toLowerCase();
+  const window: '24h' | '7d' = rawWindow === '7d' ? '7d' : '24h';
+  const statusFilter = typeof req.query.status === 'string' ? req.query.status : 'all';
+  const parsedLimit = Number(req.query.limit || 50);
+  const limit = Number.isFinite(parsedLimit) ? Math.min(100, Math.max(5, Math.round(parsedLimit))) : 50;
+
+  const telemetry = listEmailDeliveryTelemetry({ window, statusFilter, limit });
+  res.json({
+    ...telemetry,
+    webhook_signing_configured: Boolean((process.env.EMAIL_WEBHOOK_SIGNING_SECRET || '').trim()),
+  });
+});
+
+apiRouter.post('/system/email-events/:id/retry', otpRateLimiter, requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const workspace = getCurrentWorkspaceForUser(req.user!.id);
+  if (!isAuthorizedGeoRole(workspace?.role_label || '')) {
+    res.status(403).json({ detail: 'Only authorized workspace administrators can retry email dispatches.' });
+    return;
+  }
+
+  const eventIdNum = Number(req.params.id);
+  const existing = getRawEmailEventById(eventIdNum);
+  if (!existing) {
+    res.status(404).json({ detail: 'Email delivery event not found.' });
+    return;
+  }
+
+  if (existing.status === 'delivered' || existing.status === 'sent' || existing.status === 'queued') {
+    res.status(409).json({ detail: 'Only failed or bounced dispatches can be retried.' });
+    return;
+  }
+
+  if (existing.can_retry !== 1 || !existing.is_diagnostic) {
+    res.status(409).json({
+      detail: 'OTP verification codes are never stored for security. Ask the user to request a fresh code.',
+    });
+    return;
+  }
+
+  // Strictly dispatch retry only to the signed-in administrator's account email (prevents open-relay abuse)
+  const targetEmail = normalizeEmail(req.user!.email);
+  const result = await sendTestTransactionalEmail({
+    recipientEmail: targetEmail,
+    recipientName: req.user!.full_name || 'Administrator',
+    workspaceName: workspace?.name || 'Auvrenta Workspace',
+  });
+
+  markEmailEventRetried(existing.id);
+
+  const retryEvent = recordEmailDeliveryEvent({
+    userId: req.user!.id,
+    recipientEmail: targetEmail,
+    purpose: 'diagnostic_test',
+    provider: result.channel,
+    providerMessageId: result.provider_message_id,
+    status: result.ok
+      ? result.channel === 'dev_mailbox'
+        ? 'queued'
+        : 'delivered'
+      : 'failed',
+    httpStatus: result.http_status ?? null,
+    latencyMs: result.latency_ms,
+    errorDetail: result.ok ? '' : result.notice,
+    canRetry: !result.ok,
+    parentEventId: existing.event_id,
+    isDiagnostic: true,
+  });
+
+  logSecurityEvent({
+    userId: req.user!.id,
+    email: targetEmail,
+    eventType: result.ok ? 'email_retry_dispatched' : 'email_retry_failed',
+    detail: `Retry for ${existing.event_id} finished via ${result.channel} (${result.latency_ms}ms).`,
+    ipAddress: getClientIp(req),
+  });
+
+  if (!result.ok) {
+    res.status(503).json({
+      ok: false,
+      detail: result.notice,
+      event: retryEvent,
+    });
+    return;
+  }
+
+  res.status(200).json({
+    ok: true,
+    notice: `Retry dispatched via ${result.channel} to ${targetEmail} (${result.latency_ms} ms).`,
+    event: retryEvent,
+  });
+});
+
+const emailWebhookPayloadSchema = z.object({
+  event_type: z.enum(['sent', 'delivered', 'deferred', 'bounced', 'failed']),
+  provider_message_id: z.string().trim().min(1).max(128),
+  http_status: z.number().int().min(100).max(599).optional(),
+  error_detail: z.string().max(240).optional(),
+});
+
+apiRouter.post('/webhooks/email', authRateLimiter, (req: Request, res: Response) => {
+  const secret = (process.env.EMAIL_WEBHOOK_SIGNING_SECRET || '').trim();
+  if (!secret) {
+    res.status(503).json({ detail: 'Email webhook signing secret is not configured.' });
+    return;
+  }
+
+  const signature =
+    typeof req.headers['x-auvrenta-signature'] === 'string'
+      ? req.headers['x-auvrenta-signature']
+      : '';
+  const rawBody = JSON.stringify(req.body || {});
+  if (!verifyEmailWebhookSignature(rawBody, signature, secret)) {
+    res.status(401).json({ detail: 'Invalid webhook signature.' });
+    return;
+  }
+
+  const parsed = emailWebhookPayloadSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ detail: 'Invalid email webhook payload.' });
+    return;
+  }
+
+  const updated = applyWebhookEventUpdate({
+    providerMessageId: parsed.data.provider_message_id,
+    status: parsed.data.event_type,
+    httpStatus: parsed.data.http_status ?? null,
+    errorDetail: parsed.data.error_detail || '',
+  });
+
+  res.json({
+    received: true,
+    matched: Boolean(updated),
+    event_id: updated?.event_id || null,
+    status: updated?.status || parsed.data.event_type,
+  });
 });
 
 /* -------------------------------------------------------------------------- */

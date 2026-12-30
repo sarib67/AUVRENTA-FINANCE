@@ -16,6 +16,7 @@ import {
   supersedeDevOutboxOtp,
   type OtpEmailPurpose,
 } from './email.ts';
+import { recordEmailDeliveryEvent } from './emailTelemetry.ts';
 import {
   getOtpChallengeRecord,
   invalidateOtpChallenge,
@@ -182,6 +183,7 @@ export async function issueOtpChallenge(params: {
 
   supersedeDevOutboxOtp(email, params.purpose);
 
+  const emailSendStartedAt = Date.now();
   const emailResult = await sendOtpEmail({
     recipientName: params.recipientName,
     recipientEmail: email,
@@ -191,6 +193,33 @@ export async function issueOtpChallenge(params: {
     expirySeconds: cfg.expirySeconds,
     expiresAtIso,
   });
+  const emailLatencyMs = Math.max(1, Date.now() - emailSendStartedAt);
+
+  try {
+    recordEmailDeliveryEvent({
+      userId: params.userId ?? null,
+      recipientEmail: email,
+      purpose: params.purpose,
+      provider: emailResult.channel,
+      providerMessageId: emailResult.provider_message_id,
+      status: emailResult.ok
+        ? emailResult.channel === 'dev_mailbox'
+          ? 'queued'
+          : 'sent'
+        : 'failed',
+      httpStatus: emailResult.http_status ?? null,
+      latencyMs: emailLatencyMs,
+      errorDetail: emailResult.ok
+        ? ''
+        : emailResult.channel === 'unconfigured'
+        ? 'No transactional email provider configured.'
+        : 'Provider rejected verification email dispatch.',
+      canRetry: false, // OTP codes are never persisted; users must request a fresh code
+      isDiagnostic: false,
+    });
+  } catch {
+    // Telemetry write failure must never block OTP verification flow
+  }
 
   if (!emailResult.ok) {
     // Do not leave an undelivered active challenge open; clean up safely

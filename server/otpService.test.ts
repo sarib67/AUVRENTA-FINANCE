@@ -1,5 +1,6 @@
 import test, { after, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import express from 'express';
 import { db, initSchema } from './db.ts';
 import {
@@ -7,6 +8,7 @@ import {
   getOtpHmacSecret,
   hashOtpCode,
   hashPassword,
+  signAccessToken,
   verifyPasswordAsync,
 } from './auth.ts';
 import { clearDevOutboxMessages, listDevOutboxMessages } from './email.ts';
@@ -1045,6 +1047,253 @@ describe('Email-Bound Redis OTP & Session Security', () => {
       else process.env.EMAIL_PROVIDER_API_KEY = prevProviderKey;
       if (prevResendKey === undefined) delete process.env.RESEND_API_KEY;
       else process.env.RESEND_API_KEY = prevResendKey;
+    }
+  });
+
+  test('19. Admin email-status hides secrets and email-test dispatches only to authenticated admin email', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevBrevoKey = process.env.BREVO_API_KEY;
+    const prevFrom = process.env.EMAIL_FROM_ADDRESS;
+    const origFetch = globalThis.fetch;
+
+    const adminEmail = `emailadmin.${testSuffix}@aurelistest.example`;
+    const ins = db
+      .prepare(
+        `INSERT INTO users (email, full_name, company_name, password_hash, avatar_initials, email_verified)
+         VALUES (?, 'Email Admin', 'Admin Co', ?, 'EA', 1)`
+      )
+      .run(adminEmail, hashPassword('AdminPass123'));
+    const adminId = Number(ins.lastInsertRowid);
+    createdUserIds.push(adminId);
+    db.prepare(
+      `INSERT INTO workspaces (user_id, name, slug, role_label, is_current)
+       VALUES (?, 'Admin Co', ?, 'Managing Director', 1)`
+    ).run(adminId, `admin-co-${testSuffix}`);
+
+    const accessToken = signAccessToken(adminId, adminEmail);
+    const { server, v1Base } = createTestServer();
+
+    try {
+      // Unauthenticated caller rejected with 401
+      const unauthRes = await fetch(`${v1Base}/system/email-status`);
+      assert.equal(unauthRes.status, 401);
+
+      const secretVal = 'xkeysib-super-secret-never-leak-9999';
+      process.env.NODE_ENV = 'production';
+      process.env.BREVO_API_KEY = secretVal;
+      process.env.EMAIL_FROM_ADDRESS = 'noreply@verified-example.com';
+
+      const statusRes = await fetch(`${v1Base}/system/email-status`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      assert.equal(statusRes.status, 200);
+      const statusText = await statusRes.text();
+      assert.ok(!statusText.includes(secretVal), 'Status response must never expose secret API keys');
+      const statusJson = JSON.parse(statusText) as {
+        status: { configured: boolean; provider: string; env_checks: Array<{ key: string; present: boolean }> };
+        recipient_email: string;
+      };
+      assert.equal(statusJson.status.configured, true);
+      assert.equal(statusJson.status.provider, 'brevo');
+      assert.equal(statusJson.recipient_email, adminEmail);
+      assert.equal(
+        statusJson.status.env_checks.find((c) => c.key === 'BREVO_API_KEY')?.present,
+        true
+      );
+
+      // Test email dispatch ignores attempted recipient override (open-relay prevention)
+      let sentTo: string[] = [];
+      let sentSubject = '';
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (!url.includes('api.brevo.com')) {
+          return origFetch(input, init);
+        }
+        const body = JSON.parse(String(init?.body || '{}')) as {
+          to?: Array<{ email: string }>;
+          subject?: string;
+        };
+        sentTo = (body.to || []).map((t) => t.email);
+        sentSubject = body.subject || '';
+        return new Response(JSON.stringify({ messageId: '<diag-test>' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }) as typeof fetch;
+
+      const testRes = await fetch(`${v1Base}/system/email-test`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'x-forwarded-for': '198.51.100.199',
+        },
+        body: JSON.stringify({ to: 'attacker-target@evil.example' }),
+      });
+      assert.equal(testRes.status, 200);
+      assert.deepEqual(sentTo, [adminEmail]);
+      assert.match(sentSubject, /Diagnostic Test/i);
+
+      const evRow = db
+        .prepare("SELECT event_type FROM security_events WHERE email = ? AND event_type = 'test_email_dispatched'")
+        .get(adminEmail);
+      assert.ok(evRow, 'Expected test_email_dispatched audit event');
+    } finally {
+      globalThis.fetch = origFetch;
+      server.close();
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevBrevoKey === undefined) delete process.env.BREVO_API_KEY;
+      else process.env.BREVO_API_KEY = prevBrevoKey;
+      if (prevFrom === undefined) delete process.env.EMAIL_FROM_ADDRESS;
+      else process.env.EMAIL_FROM_ADDRESS = prevFrom;
+    }
+  });
+
+  test('20. Email delivery telemetry chart API, HMAC-verified bounce webhook, and retry flow work end-to-end', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevBrevoKey = process.env.BREVO_API_KEY;
+    const prevFrom = process.env.EMAIL_FROM_ADDRESS;
+    const prevWebhookSecret = process.env.EMAIL_WEBHOOK_SIGNING_SECRET;
+    const origFetch = globalThis.fetch;
+
+    const adminEmail = `telemetry.${testSuffix}@aurelistest.example`;
+    const ins = db
+      .prepare(
+        `INSERT INTO users (email, full_name, company_name, password_hash, avatar_initials, email_verified)
+         VALUES (?, 'Telemetry Admin', 'Telemetry Co', ?, 'TA', 1)`
+      )
+      .run(adminEmail, hashPassword('TelemetryPass123'));
+    const adminId = Number(ins.lastInsertRowid);
+    createdUserIds.push(adminId);
+    db.prepare(
+      `INSERT INTO workspaces (user_id, name, slug, role_label, is_current)
+       VALUES (?, 'Telemetry Co', ?, 'Managing Director', 1)`
+    ).run(adminId, `telemetry-co-${testSuffix}`);
+
+    const accessToken = signAccessToken(adminId, adminEmail);
+    const { server, v1Base } = createTestServer();
+    const msgId = `<brevo-telemetry-${testSuffix}>`;
+    const webhookSecret = 'whsec_test_telemetry_signing_secret_2026';
+
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.BREVO_API_KEY = 'xkeysib-telemetry-test-key';
+      process.env.EMAIL_FROM_ADDRESS = 'noreply@verified-example.com';
+
+      // Webhook fails closed (503) when signing secret is unconfigured
+      delete process.env.EMAIL_WEBHOOK_SIGNING_SECRET;
+      const unconfWh = await fetch(`${v1Base}/webhooks/email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.201' },
+        body: JSON.stringify({ event_type: 'bounced', provider_message_id: msgId }),
+      });
+      assert.equal(unconfWh.status, 503);
+
+      // Dispatch a diagnostic test email returning provider messageId
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (!String(input).includes('api.brevo.com')) return origFetch(input, init);
+        return new Response(JSON.stringify({ messageId: msgId }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }) as typeof fetch;
+
+      const testRes = await fetch(`${v1Base}/system/email-test`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'x-forwarded-for': '198.51.100.202',
+        },
+        body: JSON.stringify({}),
+      });
+      assert.equal(testRes.status, 200);
+      const testJson = (await testRes.json()) as { event: { id: number; status: string } };
+      assert.equal(testJson.event.status, 'delivered');
+
+      // Invalid HMAC signature rejected with 401
+      process.env.EMAIL_WEBHOOK_SIGNING_SECRET = webhookSecret;
+      const bouncePayload = JSON.stringify({
+        event_type: 'bounced',
+        provider_message_id: msgId,
+        http_status: 550,
+        error_detail: 'Mailbox unavailable',
+      });
+      const badWh = await fetch(`${v1Base}/webhooks/email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auvrenta-signature': '0'.repeat(64),
+          'x-forwarded-for': '198.51.100.203',
+        },
+        body: bouncePayload,
+      });
+      assert.equal(badWh.status, 401);
+
+      // Valid HMAC signature marks event bounced and retryable
+      const validSig = crypto
+        .createHmac('sha256', webhookSecret)
+        .update(bouncePayload, 'utf8')
+        .digest('hex');
+      const goodWh = await fetch(`${v1Base}/webhooks/email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auvrenta-signature': validSig,
+          'x-forwarded-for': '198.51.100.204',
+        },
+        body: bouncePayload,
+      });
+      assert.equal(goodWh.status, 200);
+      const goodWhJson = (await goodWh.json()) as { matched: boolean; status: string };
+      assert.equal(goodWhJson.matched, true);
+      assert.equal(goodWhJson.status, 'bounced');
+
+      // Retry bounced diagnostic dispatch succeeds and links parent_event_id
+      const retryRes = await fetch(`${v1Base}/system/email-events/${testJson.event.id}/retry`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'x-forwarded-for': '198.51.100.205',
+        },
+        body: JSON.stringify({}),
+      });
+      assert.equal(retryRes.status, 200);
+      const retryJson = (await retryRes.json()) as { ok: boolean; event: { parent_event_id: string } };
+      assert.equal(retryJson.ok, true);
+      assert.ok(retryJson.event.parent_event_id.startsWith('em_'));
+
+      // Telemetry endpoint returns aggregated real buckets & masked recipient
+      const eventsRes = await fetch(`${v1Base}/system/email-events?window=24h&status=all`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      assert.equal(eventsRes.status, 200);
+      const eventsJson = (await eventsRes.json()) as {
+        summary: { total: number; bounced: number; delivered: number };
+        series: Array<{ label: string; total: number }>;
+        events: Array<{ recipient_masked: string; status: string; retry_count: number }>;
+        webhook_signing_configured: boolean;
+      };
+      assert.equal(eventsJson.series.length, 24);
+      assert.ok(eventsJson.summary.total >= 2);
+      assert.ok(eventsJson.summary.bounced >= 1);
+      assert.ok(eventsJson.summary.delivered >= 1);
+      assert.equal(eventsJson.webhook_signing_configured, true);
+      assert.ok(eventsJson.events.every((e) => !e.recipient_masked || e.recipient_masked.includes('***@')));
+    } finally {
+      globalThis.fetch = origFetch;
+      server.close();
+      db.prepare('DELETE FROM email_delivery_events WHERE recipient_email LIKE ?').run(`%${testSuffix}%`);
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevBrevoKey === undefined) delete process.env.BREVO_API_KEY;
+      else process.env.BREVO_API_KEY = prevBrevoKey;
+      if (prevFrom === undefined) delete process.env.EMAIL_FROM_ADDRESS;
+      else process.env.EMAIL_FROM_ADDRESS = prevFrom;
+      if (prevWebhookSecret === undefined) delete process.env.EMAIL_WEBHOOK_SIGNING_SECRET;
+      else process.env.EMAIL_WEBHOOK_SIGNING_SECRET = prevWebhookSecret;
     }
   });
 });

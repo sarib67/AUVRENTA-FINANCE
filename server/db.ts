@@ -1093,5 +1093,29 @@ export function initSchema(): void {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_refunds_user_idemp
       ON payment_refunds(user_id, idempotency_key)
       WHERE idempotency_key IS NOT NULL AND idempotency_key != '';
+
+    CREATE TABLE IF NOT EXISTS email_delivery_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_id TEXT NOT NULL UNIQUE,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      recipient_masked TEXT NOT NULL DEFAULT '',
+      recipient_email TEXT NOT NULL DEFAULT '',
+      purpose TEXT NOT NULL DEFAULT 'diagnostic_test',
+      provider TEXT NOT NULL DEFAULT 'unconfigured',
+      provider_message_id TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL CHECK(status IN ('queued','sent','delivered','deferred','bounced','failed','retried')),
+      http_status INTEGER,
+      latency_ms INTEGER,
+      error_detail TEXT NOT NULL DEFAULT '',
+      retry_count INTEGER NOT NULL DEFAULT 0,
+      can_retry INTEGER NOT NULL DEFAULT 0,
+      parent_event_id TEXT NOT NULL DEFAULT '',
+      is_diagnostic INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_email_events_created ON email_delivery_events(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_email_events_status ON email_delivery_events(status, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_email_events_provider_msg ON email_delivery_events(provider_message_id);
   `);
 }

@@ -57,6 +57,7 @@ import { AddressAutocomplete } from '../components/AddressAutocomplete';
 import { useSessionState } from '../hooks/usePreservedListState';
 import { openCookiePreferences } from '../components/CookieConsentBanner';
 import { DatabaseBackupsPanel, ErrorTrackingPanel } from '../components/SystemHealthPanels';
+import { EmailDeliveryPanel } from '../components/EmailDeliveryPanel';
 import { formatCentsExact, formatIndianCurrency, formatPhoneChunked } from '../utils/finance';
 import { getPasswordStrength, validateEmailInput, validatePhoneInput } from '../utils/validation';
 import { getPrivacyPreferences, savePrivacyPreferences } from '../utils/analytics';
@@ -85,6 +86,7 @@ type SectionId =
   | 'Appearance'
   | 'Notifications'
   | 'Security'
+  | 'Email Delivery'
   | 'Preferences'
   | 'Team Management'
   | 'Data Management'
@@ -96,6 +98,7 @@ const SECTIONS: Array<{ id: SectionId; icon: React.ComponentType<{ className?: s
   { id: 'Appearance', icon: Palette },
   { id: 'Notifications', icon: Bell },
   { id: 'Security', icon: Shield },
+  { id: 'Email Delivery', icon: Mail },
   { id: 'Preferences', icon: SlidersHorizontal },
   { id: 'Team Management', icon: Users },
   { id: 'Data Management', icon: Database },
@@ -1473,9 +1476,31 @@ export function SettingsPage() {
                 </MotionCollapse>
               </div>
 
+              <div className="rounded-[16px] border border-[#E6E6E3] dark:border-[#303030] bg-[#F5F5F3] dark:bg-[#222222] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold">
+                    <Mail className="w-3.5 h-3.5 text-[#186F50] dark:text-[#54C99A]" />
+                    <span>Email Verification &amp; OTP Delivery Diagnostics</span>
+                  </div>
+                  <p className="text-[11px] text-[#636363] dark:text-[#A3A3A3]">
+                    Run a live test email dispatch and verify server email provider configuration.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('Email Delivery')}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#171717] text-white dark:bg-[#F5F5F5] dark:text-[#171717] px-3.5 py-2 text-xs font-semibold hover:opacity-90"
+                >
+                  <span>Open Email Delivery</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
               <ErrorTrackingPanel />
             </div>
           )}
+
+          {activeSection === 'Email Delivery' && <EmailDeliveryPanel />}
 
           {activeSection === 'Preferences' && (
             <div className="space-y-4 max-w-2xl">
