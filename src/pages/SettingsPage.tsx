@@ -30,7 +30,7 @@ import { apiClient, ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
-import { Logo } from '../components/Logo';
+import { AuvrentaSymbol, Logo } from '../components/Logo';
 import { SettingsSkeleton } from '../components/Skeletons';
 import {
   OPEN_ONBOARDING_EVENT,
@@ -2028,21 +2028,47 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              <div className="rounded-[18px] border border-[#E6E6E3] dark:border-[#303030] overflow-hidden bg-[#050505]">
-                <picture>
-                  <source srcSet="/assets/auvrenta-brand-lockup.webp" type="image/webp" />
-                  <img
-                    src="/assets/aistudio/name_e1f1be58.jpeg"
-                    alt="AUVRENTA — Financial Management Platform. Clarity in Finance. Confidence in Every Decision. A unified financial workspace."
-                    width={1110}
-                    height={255}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-auto block object-cover"
+              <div className="rounded-[18px] border border-[#E6E6E3] dark:border-[#303030] overflow-hidden bg-white dark:bg-[#191919]">
+                <div
+                  role="img"
+                  aria-label="AUVRENTA — Financial Management Platform. Clarity in Finance. Confidence in Every Decision. A unified financial workspace."
+                  className="relative px-6 py-10 sm:px-10 sm:py-12 bg-gradient-to-b from-[#171614] via-[#111110] to-[#0D0D0C] text-center overflow-hidden"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#B69B70]/50 to-transparent"
                   />
-                </picture>
-                <div className="p-4 bg-[#F5F5F3] dark:bg-[#222222] flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium">Official Brand Lockup</span>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 -top-24 -translate-x-1/2 w-[360px] h-[180px] rounded-full bg-[#B69B70]/12 blur-3xl"
+                  />
+
+                  <div className="relative z-10 flex flex-col items-center">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#B69B70]/12 ring-1 ring-[#B69B70]/35 text-[#B69B70] mb-4">
+                      <AuvrentaSymbol className="w-8 h-[22px]" />
+                    </div>
+                    <h3 className="text-2xl sm:text-[28px] font-bold tracking-[0.26em] text-white pl-[0.26em] leading-tight">
+                      AUVRENTA
+                    </h3>
+                    <p className="mt-2 text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-[#B69B70] pl-[0.22em]">
+                      Financial Management Platform
+                    </p>
+
+                    <div
+                      aria-hidden="true"
+                      className="my-6 w-full max-w-[340px] h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    />
+
+                    <p className="text-sm sm:text-base font-semibold tracking-[0.01em] text-white/95">
+                      Clarity in Finance. Confidence in Every Decision.
+                    </p>
+                    <p className="mt-1.5 text-xs text-[#A3A3A3]">
+                      A unified financial workspace.
+                    </p>
+                  </div>
+                </div>
+                <div className="px-5 py-3.5 bg-[#F5F5F3] dark:bg-[#222222] border-t border-[#E6E6E3] dark:border-[#303030] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-[#171717] dark:text-[#F5F5F5]">Official Brand Lockup</span>
                   <span className="text-[#636363] dark:text-[#A3A3A3]">
                     AUVRENTA · Financial Management Platform
                   </span>
